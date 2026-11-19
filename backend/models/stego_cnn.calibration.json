@@ -1,0 +1,11 @@
+{
+ "val_tpr": 0.8208,
+ "val_fpr": 0.1417,
+ "test_tpr": 0.92,
+ "test_fpr": 0.28,
+ "passed": false,
+ "bar": {
+  "max_fpr": 0.1,
+  "min_tpr": 0.8
+ }
+}

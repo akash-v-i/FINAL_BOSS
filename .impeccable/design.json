@@ -1,0 +1,137 @@
+{
+  "schemaVersion": 2,
+  "generatedAt": "2026-11-15T00:00:00.000Z",
+  "title": "Design System: Aegis",
+  "extensions": {
+    "colorMeta": {
+      "background": { "role": "neutral", "displayName": "Soft White Ground", "canonical": "oklch(0.985 0 0)", "tonalRamp": ["oklch(0.18 0 0)", "oklch(0.45 0 0)", "oklch(0.62 0 0)", "oklch(0.78 0 0)", "oklch(0.88 0 0)", "oklch(0.93 0 0)", "oklch(0.955 0 0)", "oklch(0.985 0 0)"] },
+      "foreground": { "role": "primary", "displayName": "Ink", "canonical": "oklch(0.18 0 0)", "tonalRamp": ["oklch(0.18 0 0)", "oklch(0.3 0 0)", "oklch(0.45 0 0)", "oklch(0.48 0 0)", "oklch(0.62 0 0)", "oklch(0.78 0 0)", "oklch(0.91 0 0)", "oklch(0.985 0 0)"] },
+      "dark-background": { "role": "neutral", "displayName": "Charcoal Ground", "canonical": "oklch(0.16 0 0)", "tonalRamp": ["oklch(0.16 0 0)", "oklch(0.185 0 0)", "oklch(0.2 0 0)", "oklch(0.23 0 0)", "oklch(0.26 0 0)", "oklch(0.42 0 0)", "oklch(0.72 0 0)", "oklch(0.96 0 0)"] },
+      "safe": { "role": "secondary", "displayName": "Safe Green", "canonical": "oklch(0.5 0.13 150)", "tonalRamp": ["oklch(0.3 0.08 150)", "oklch(0.4 0.11 150)", "oklch(0.5 0.13 150)", "oklch(0.62 0.14 150)", "oklch(0.78 0.15 150)", "oklch(0.88 0.08 150)", "oklch(0.94 0.04 150)", "oklch(0.97 0.02 150)"] },
+      "flag": { "role": "secondary", "displayName": "Flag Amber", "canonical": "oklch(0.52 0.13 70)", "tonalRamp": ["oklch(0.32 0.08 70)", "oklch(0.42 0.11 70)", "oklch(0.52 0.13 70)", "oklch(0.66 0.14 75)", "oklch(0.82 0.14 80)", "oklch(0.9 0.08 80)", "oklch(0.95 0.04 80)", "oklch(0.98 0.02 80)"] },
+      "block": { "role": "secondary", "displayName": "Block Red", "canonical": "oklch(0.5 0.2 27)", "tonalRamp": ["oklch(0.3 0.12 27)", "oklch(0.4 0.17 27)", "oklch(0.5 0.2 27)", "oklch(0.62 0.2 26)", "oklch(0.72 0.18 25)", "oklch(0.84 0.1 25)", "oklch(0.93 0.05 25)", "oklch(0.97 0.02 25)"] }
+    },
+    "typographyMeta": {
+      "display": { "displayName": "Display", "purpose": "Home page headline only; 36px rising to 48px at md." },
+      "headline": { "displayName": "Page title", "purpose": "PageHeader h1 in the console." },
+      "title": { "displayName": "Section heading", "purpose": "Home page section h2." },
+      "body": { "displayName": "Body", "purpose": "14px in the app, 16px on the home page." },
+      "label": { "displayName": "Label", "purpose": "Badges and small controls; sentence case." },
+      "figure": { "displayName": "Figure", "purpose": "Scores, percentages, hashes and code in Geist Mono, tabular." }
+    },
+    "shadows": [
+      { "name": "hairline-ring", "value": "0 0 0 1px color-mix(in oklch, var(--foreground) 10%, transparent)", "purpose": "Card frame (ring-1 ring-foreground/10); the system's only depth device." },
+      { "name": "focus-ring", "value": "0 0 0 3px color-mix(in oklch, var(--ring) 50%, transparent)", "purpose": "Component focus-visible ring beside the 2px global outline." }
+    ],
+    "motion": [
+      { "name": "meter-fill", "value": "transform 500ms ease-out", "purpose": "Score meter scaleX from the left origin; compositor-only." },
+      { "name": "state-colour", "value": "color, background-color, border-color, box-shadow, opacity", "purpose": "Button and badge hover and focus transitions; never transition: all." },
+      { "name": "press", "value": "translateY(1px)", "purpose": "Button active press." },
+      { "name": "reduced-motion", "value": "durations 0.001ms, iterations 1", "purpose": "Global prefers-reduced-motion override." }
+    ],
+    "breakpoints": [
+      { "name": "md", "value": "768px" },
+      { "name": "lg", "value": "1024px" }
+    ]
+  },
+  "components": [
+    {
+      "name": "Primary Button",
+      "kind": "button",
+      "refersTo": "button-primary",
+      "description": "Ink-filled default action.",
+      "html": "<button class=\"ds-btn-primary\">Open console</button>",
+      "css": ".ds-btn-primary { display: inline-flex; align-items: center; justify-content: center; height: 32px; padding: 0 10px; border: 1px solid transparent; border-radius: 8px; background: var(--primary); color: var(--primary-foreground); font-size: 14px; font-weight: 500; cursor: pointer; transition: background-color .15s, opacity .15s; } .ds-btn-primary:hover { background: color-mix(in oklch, var(--primary) 80%, transparent); } .ds-btn-primary:focus-visible { outline: none; border-color: var(--ring); box-shadow: 0 0 0 3px color-mix(in oklch, var(--ring) 50%, transparent); } .ds-btn-primary:active { transform: translateY(1px); }"
+    },
+    {
+      "name": "Outline Button",
+      "kind": "button",
+      "refersTo": "button-outline",
+      "description": "Secondary action on the ground colour with a hairline.",
+      "html": "<button class=\"ds-btn-outline\">Try the demo</button>",
+      "css": ".ds-btn-outline { display: inline-flex; align-items: center; justify-content: center; height: 32px; padding: 0 10px; border: 1px solid var(--border); border-radius: 8px; background: var(--background); color: var(--foreground); font-size: 14px; font-weight: 500; cursor: pointer; transition: background-color .15s; } .ds-btn-outline:hover { background: var(--muted); } .ds-btn-outline:focus-visible { outline: none; border-color: var(--ring); box-shadow: 0 0 0 3px color-mix(in oklch, var(--ring) 50%, transparent); }"
+    },
+    {
+      "name": "Text Input",
+      "kind": "input",
+      "refersTo": "input",
+      "description": "32px field with hairline border.",
+      "html": "<input class=\"ds-input\" placeholder=\"Search scans\" />",
+      "css": ".ds-input { height: 32px; width: 220px; padding: 4px 10px; border: 1px solid var(--input); border-radius: 8px; background: transparent; color: var(--foreground); font-size: 14px; outline: none; transition: border-color .15s; } .ds-input::placeholder { color: var(--muted-foreground); } .ds-input:focus-visible { border-color: var(--ring); box-shadow: 0 0 0 3px color-mix(in oklch, var(--ring) 50%, transparent); }"
+    },
+    {
+      "name": "Card",
+      "kind": "card",
+      "refersTo": "card",
+      "description": "Hairline-ringed container; no shadow.",
+      "html": "<div class=\"ds-card\"><div class=\"ds-card-title\">Latest scan</div><div class=\"ds-card-desc\">Real response from this server.</div></div>",
+      "css": ".ds-card { display: flex; flex-direction: column; gap: 4px; padding: 16px; border-radius: 11.2px; background: var(--card); color: var(--card-foreground); box-shadow: 0 0 0 1px color-mix(in oklch, var(--foreground) 10%, transparent); font-size: 14px; } .ds-card-title { font-size: 16px; font-weight: 500; line-height: 1.375; } .ds-card-desc { color: var(--muted-foreground); }"
+    },
+    {
+      "name": "Verdict Badge (Blocked)",
+      "kind": "chip",
+      "refersTo": "badge-blocked",
+      "description": "Verdict pill: icon, word, verdict tint. Allowed and Flagged swap safe and flag.",
+      "html": "<span class=\"ds-badge\"><svg width=\"12\" height=\"12\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><polygon points=\"7.86 2 16.14 2 22 7.86 22 16.14 16.14 22 7.86 22 2 16.14 2 7.86 7.86 2\"/><path d=\"m15 9-6 6\"/><path d=\"m9 9 6 6\"/></svg>Blocked</span>",
+      "css": ".ds-badge { display: inline-flex; align-items: center; gap: 4px; height: 20px; padding: 2px 8px; border: 1px solid color-mix(in oklch, var(--block) 30%, transparent); border-radius: 9999px; background: var(--block-muted); color: var(--block); font-size: 12px; font-weight: 500; white-space: nowrap; }"
+    },
+    {
+      "name": "Score Meter",
+      "kind": "custom",
+      "refersTo": "badge-flagged",
+      "description": "Thin round meter with score figure; fill animates by transform only. Neutral under 0.3, flag from 0.3, block from 0.6.",
+      "html": "<div class=\"ds-row\"><span>Frequency domain</span><span class=\"ds-fig\">0.42</span><div class=\"ds-track\" role=\"meter\" aria-valuemin=\"0\" aria-valuemax=\"1\" aria-valuenow=\"0.42\" aria-label=\"Score 0.42\"><div class=\"ds-fill\"></div></div></div>",
+      "css": ".ds-row { display: grid; grid-template-columns: 1fr auto; gap: 4px 12px; align-items: center; width: 260px; font-size: 14px; color: var(--foreground); } .ds-fig { font-family: var(--font-mono); font-variant-numeric: tabular-nums; } .ds-track { grid-column: span 2; height: 6px; overflow: hidden; border-radius: 9999px; background: var(--muted); } .ds-fill { width: 100%; height: 100%; border-radius: 9999px; background: var(--flag); transform-origin: left; transform: scaleX(0.42); transition: transform .5s ease-out; }"
+    },
+    {
+      "name": "Ruled Table",
+      "kind": "custom",
+      "refersTo": "table-cell",
+      "description": "Standards-document table: hairline rows, right-aligned mono figures.",
+      "html": "<table class=\"ds-table\"><thead><tr><th>Measure</th><th class=\"r\">Result</th></tr></thead><tbody><tr><td>Clean images wrongly flagged</td><td class=\"r ds-fig\">0.0%</td></tr><tr><td>Embedded images flagged or blocked</td><td class=\"r ds-fig\">83.3%</td></tr></tbody></table>",
+      "css": ".ds-table { width: 360px; border-collapse: collapse; font-size: 14px; color: var(--foreground); } .ds-table th { height: 40px; padding: 0 8px; text-align: left; font-weight: 500; border-bottom: 1px solid var(--border); } .ds-table td { padding: 8px; border-bottom: 1px solid var(--border); } .ds-table tbody tr:hover { background: color-mix(in oklch, var(--muted) 50%, transparent); } .ds-table .r { text-align: right; } .ds-fig { font-family: var(--font-mono); font-variant-numeric: tabular-nums; }"
+    }
+  ],
+  "narrative": {
+    "northStar": "The Test Instrument",
+    "overview": "Aegis is a measuring instrument, so the interface behaves like one. Surfaces are a hue-less neutral ramp (chroma 0) in both modes: a soft white in light, a charcoal near #121212 in dark, never pure black. Tables are ruled, figures sit in one tabular monospace column, and the page is organised the way a method is judged: what is checked, what was measured, what it cannot do.\n\nColour is information. The only chroma in the product is risk: safe, flag, block, plus the red of a destructive action or API failure, as small badges, thin meters and tinted alert states, never as a large surface fill.\n\nFraming is done by hairlines, not shadows, blur or gradients. Component vocabulary is stock shadcn/ui (radix-nova on Tailwind v4).",
+    "keyCharacteristics": [
+      "Neutral-only ramp in light and dark; chroma exists only as a risk verdict.",
+      "Geist for text, Geist Mono only for figures, hashes and code, always tabular.",
+      "Flat: hairline borders and a 10% foreground ring, no box shadows.",
+      "8px base radius; pill badges; thin full-round meters.",
+      "Sentence-case labels in the body face; no eyebrows, no tracked capitals.",
+      "Honest states: skeletons, empty states, offline alert, and provenance on shown data.",
+      "Theme is a light / dark / system menu, stored in localStorage under aegis-theme and applied as html[data-theme]."
+    ],
+    "rules": [
+      { "name": "The Only Chroma Is Risk Rule", "body": "If a pixel has colour, it states a verdict (safe, flag, block) or an error. Never colour a surface, link, icon or heading for decoration.", "section": "colors" },
+      { "name": "The No Cast Rule", "body": "Every neutral is chroma 0. Do not tint greys warm or cool, in either mode.", "section": "colors" },
+      { "name": "The Charcoal Floor Rule", "body": "Dark mode bottoms out at oklch(0.16 0 0). Never pure black, never a blue.", "section": "colors" },
+      { "name": "The Neutral Meter Rule", "body": "A score under 0.3 draws its meter in neutral. Only 0.3 and above earns amber, 0.6 and above red.", "section": "colors" },
+      { "name": "The Mono Is For Numbers Rule", "body": "Geist Mono is for figures, hashes and code only. Never a label voice, never a heading.", "section": "typography" },
+      { "name": "The Three Weights Rule", "body": "400, 500, 600. No others.", "section": "typography" },
+      { "name": "The Sentence Case Rule", "body": "No uppercase, no tracked capitals, no small caps, no eyebrow above a heading.", "section": "typography" },
+      { "name": "The Hairline Rule", "body": "Frame with a 1px border or 10% ring. Do not add box shadows.", "section": "elevation" }
+    ],
+    "dos": [
+      "Do take every colour and font from the tokens in src/index.css; no literal colour or font-family elsewhere.",
+      "Do show verdicts as a badge with an icon and a word, and a thin meter.",
+      "Do set figures in Geist Mono with tabular-nums, right-aligned in tables.",
+      "Do animate only transform and opacity, and rely on the global prefers-reduced-motion reset.",
+      "Do give every interactive element a visible :focus-visible and every icon-only button an accessible name.",
+      "Do state provenance next to any data from the backend, and give offline, empty and loading states.",
+      "Do keep light and dark verdict colours at their separate tuned values."
+    ],
+    "donts": [
+      "Don't add a hue to any neutral, a glowing chromatic accent, a gradient, blur, glass or a box shadow.",
+      "Don't fill a surface with a verdict colour; verdicts live in badges, meters and tinted alerts.",
+      "Don't build a bento grid of icon cards or put a card inside a card.",
+      "Don't use eyebrows, uppercase or tracked labels, mono as a label voice, status dots, middle-dot meta strings, or arrow glyphs glued to link text.",
+      "Don't use transition: all or animate layout properties.",
+      "Don't use more than the 400, 500 and 600 weights.",
+      "Don't invent or hard-code a number the backend did not produce; anything simulated must say so where it appears.",
+      "Don't use a blue shade in dark mode."
+    ]
+  }
+}

@@ -1,0 +1,21 @@
+fastapi>=0.115
+uvicorn[standard]>=0.30
+pydantic>=2.8
+python-multipart>=0.0.9
+pillow>=10.4
+numpy>=1.26
+scipy>=1.13
+opencv-python-headless>=4.10
+pytesseract>=0.3.10
+torch>=2.3
+scikit-learn>=1.5
+pytest>=8.3
+httpx>=0.27
+pyjwt[crypto]>=2.8
+pypdfium2>=4.30
+pypdf>=4.0
+easyocr>=1.7
+joblib>=1.4
+
+# optional: semantic layer (trained and measured, not used in decisions)
+# sentence-transformers

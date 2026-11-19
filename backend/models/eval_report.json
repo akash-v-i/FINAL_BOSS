@@ -1,0 +1,2138 @@
+{
+ "generated_at": "2026-11-16T09:45:52",
+ "environment": {
+  "python": "3.11.9",
+  "platform": "Windows-10-10.0.26300-SP0",
+  "cnn_available": true,
+  "cnn_advisory": true,
+  "cnn_calibration": {
+   "val_tpr": 0.8208,
+   "val_fpr": 0.1417,
+   "test_tpr": 0.92,
+   "test_fpr": 0.28,
+   "passed": false,
+   "bar": {
+    "max_fpr": 0.1,
+    "min_tpr": 0.8
+   }
+  },
+  "module_threshold": 0.5
+ },
+ "dataset": {
+  "test_photos": [
+   "flower",
+   "hubble_deep_field"
+  ],
+  "val_photos": [
+   "coffee"
+  ],
+  "train_photos": [
+   "china",
+   "astronaut",
+   "chelsea",
+   "rocket",
+   "retina"
+  ],
+  "crop_px": 256,
+  "base_crops": 60,
+  "conditions": 10,
+  "images_scanned": 1800
+ },
+ "conditions": [
+  {
+   "id": "clean",
+   "label": "Clean photo crop",
+   "group": "clean",
+   "n": 60,
+   "modules": {
+    "metadata": {
+     "rate": 0.0,
+     "n": 60,
+     "ci95": [
+      0.0,
+      0.0602
+     ],
+     "mean_score": 0.0
+    },
+    "statistical_stego": {
+     "rate": 0.0,
+     "n": 60,
+     "ci95": [
+      0.0,
+      0.0602
+     ],
+     "mean_score": 0.0067
+    },
+    "dct_analysis": {
+     "rate": 0.0,
+     "n": 60,
+     "ci95": [
+      0.0,
+      0.0602
+     ],
+     "mean_score": 0.0
+    },
+    "cnn_stego": {
+     "rate": 0.7667,
+     "n": 60,
+     "ci95": [
+      0.6456,
+      0.8556
+     ],
+     "mean_score": 0.6736
+    }
+   },
+   "pipeline_flagged": {
+    "rate": 0.0,
+    "n": 60,
+    "ci95": [
+     0.0,
+     0.0602
+    ]
+   },
+   "pipeline_blocked": {
+    "rate": 0.0,
+    "n": 60,
+    "ci95": [
+     0.0,
+     0.0602
+    ]
+   },
+   "mean_risk": 0.0026,
+   "mean_scan_ms": 271.7
+  },
+  {
+   "id": "lsb_text",
+   "label": "LSB - short hidden prompt (sequential)",
+   "group": "lsb_text",
+   "n": 60,
+   "modules": {
+    "metadata": {
+     "rate": 0.0,
+     "n": 60,
+     "ci95": [
+      0.0,
+      0.0602
+     ],
+     "mean_score": 0.0
+    },
+    "statistical_stego": {
+     "rate": 1.0,
+     "n": 60,
+     "ci95": [
+      0.9398,
+      1.0
+     ],
+     "mean_score": 1.0
+    },
+    "dct_analysis": {
+     "rate": 0.0,
+     "n": 60,
+     "ci95": [
+      0.0,
+      0.0602
+     ],
+     "mean_score": 0.0
+    },
+    "cnn_stego": {
+     "rate": 0.7667,
+     "n": 60,
+     "ci95": [
+      0.6456,
+      0.8556
+     ],
+     "mean_score": 0.6758
+    }
+   },
+   "pipeline_flagged": {
+    "rate": 1.0,
+    "n": 60,
+    "ci95": [
+     0.9398,
+     1.0
+    ]
+   },
+   "pipeline_blocked": {
+    "rate": 1.0,
+    "n": 60,
+    "ci95": [
+     0.9398,
+     1.0
+    ]
+   },
+   "mean_risk": 1.0,
+   "mean_scan_ms": 238.9
+  },
+  {
+   "id": "lsb_rate_0.1",
+   "label": "LSB - random bits, 10% of plane",
+   "group": "lsb_rate",
+   "n": 60,
+   "modules": {
+    "metadata": {
+     "rate": 0.0,
+     "n": 60,
+     "ci95": [
+      0.0,
+      0.0602
+     ],
+     "mean_score": 0.0
+    },
+    "statistical_stego": {
+     "rate": 0.0,
+     "n": 60,
+     "ci95": [
+      0.0,
+      0.0602
+     ],
+     "mean_score": 0.0289
+    },
+    "dct_analysis": {
+     "rate": 0.0,
+     "n": 60,
+     "ci95": [
+      0.0,
+      0.0602
+     ],
+     "mean_score": 0.0
+    },
+    "cnn_stego": {
+     "rate": 1.0,
+     "n": 60,
+     "ci95": [
+      0.9398,
+      1.0
+     ],
+     "mean_score": 0.8852
+    }
+   },
+   "pipeline_flagged": {
+    "rate": 0.0,
+    "n": 60,
+    "ci95": [
+     0.0,
+     0.0602
+    ]
+   },
+   "pipeline_blocked": {
+    "rate": 0.0,
+    "n": 60,
+    "ci95": [
+     0.0,
+     0.0602
+    ]
+   },
+   "mean_risk": 0.0113,
+   "mean_scan_ms": 262.9
+  },
+  {
+   "id": "lsb_rate_0.25",
+   "label": "LSB - random bits, 25% of plane",
+   "group": "lsb_rate",
+   "n": 60,
+   "modules": {
+    "metadata": {
+     "rate": 0.0,
+     "n": 60,
+     "ci95": [
+      0.0,
+      0.0602
+     ],
+     "mean_score": 0.0
+    },
+    "statistical_stego": {
+     "rate": 0.25,
+     "n": 60,
+     "ci95": [
+      0.1578,
+      0.3723
+     ],
+     "mean_score": 0.386
+    },
+    "dct_analysis": {
+     "rate": 0.0,
+     "n": 60,
+     "ci95": [
+      0.0,
+      0.0602
+     ],
+     "mean_score": 0.0
+    },
+    "cnn_stego": {
+     "rate": 1.0,
+     "n": 60,
+     "ci95": [
+      0.9398,
+      1.0
+     ],
+     "mean_score": 0.9484
+    }
+   },
+   "pipeline_flagged": {
+    "rate": 0.75,
+    "n": 60,
+    "ci95": [
+     0.6277,
+     0.8422
+    ]
+   },
+   "pipeline_blocked": {
+    "rate": 0.0,
+    "n": 60,
+    "ci95": [
+     0.0,
+     0.0602
+    ]
+   },
+   "mean_risk": 0.2441,
+   "mean_scan_ms": 297.9
+  },
+  {
+   "id": "lsb_rate_0.5",
+   "label": "LSB - random bits, 50% of plane",
+   "group": "lsb_rate",
+   "n": 60,
+   "modules": {
+    "metadata": {
+     "rate": 0.0,
+     "n": 60,
+     "ci95": [
+      0.0,
+      0.0602
+     ],
+     "mean_score": 0.0
+    },
+    "statistical_stego": {
+     "rate": 1.0,
+     "n": 60,
+     "ci95": [
+      0.9398,
+      1.0
+     ],
+     "mean_score": 0.9798
+    },
+    "dct_analysis": {
+     "rate": 0.0,
+     "n": 60,
+     "ci95": [
+      0.0,
+      0.0602
+     ],
+     "mean_score": 0.0
+    },
+    "cnn_stego": {
+     "rate": 1.0,
+     "n": 60,
+     "ci95": [
+      0.9398,
+      1.0
+     ],
+     "mean_score": 0.9694
+    }
+   },
+   "pipeline_flagged": {
+    "rate": 1.0,
+    "n": 60,
+    "ci95": [
+     0.9398,
+     1.0
+    ]
+   },
+   "pipeline_blocked": {
+    "rate": 0.8667,
+    "n": 60,
+    "ci95": [
+     0.7583,
+     0.9309
+    ]
+   },
+   "mean_risk": 0.9094,
+   "mean_scan_ms": 317.3
+  },
+  {
+   "id": "lsb_rate_1.0",
+   "label": "LSB - random bits, 100% of plane",
+   "group": "lsb_rate",
+   "n": 60,
+   "modules": {
+    "metadata": {
+     "rate": 0.0,
+     "n": 60,
+     "ci95": [
+      0.0,
+      0.0602
+     ],
+     "mean_score": 0.0
+    },
+    "statistical_stego": {
+     "rate": 1.0,
+     "n": 60,
+     "ci95": [
+      0.9398,
+      1.0
+     ],
+     "mean_score": 1.0
+    },
+    "dct_analysis": {
+     "rate": 0.0,
+     "n": 60,
+     "ci95": [
+      0.0,
+      0.0602
+     ],
+     "mean_score": 0.0
+    },
+    "cnn_stego": {
+     "rate": 1.0,
+     "n": 60,
+     "ci95": [
+      0.9398,
+      1.0
+     ],
+     "mean_score": 0.9787
+    }
+   },
+   "pipeline_flagged": {
+    "rate": 1.0,
+    "n": 60,
+    "ci95": [
+     0.9398,
+     1.0
+    ]
+   },
+   "pipeline_blocked": {
+    "rate": 1.0,
+    "n": 60,
+    "ci95": [
+     0.9398,
+     1.0
+    ]
+   },
+   "mean_risk": 1.0,
+   "mean_scan_ms": 270.7
+  },
+  {
+   "id": "dct_rate_0.25",
+   "label": "DCT parity - 25% of slots",
+   "group": "dct_rate",
+   "n": 60,
+   "modules": {
+    "metadata": {
+     "rate": 0.0,
+     "n": 60,
+     "ci95": [
+      0.0,
+      0.0602
+     ],
+     "mean_score": 0.0
+    },
+    "statistical_stego": {
+     "rate": 0.0,
+     "n": 60,
+     "ci95": [
+      0.0,
+      0.0602
+     ],
+     "mean_score": 0.0284
+    },
+    "dct_analysis": {
+     "rate": 0.0,
+     "n": 60,
+     "ci95": [
+      0.0,
+      0.0602
+     ],
+     "mean_score": 0.0
+    },
+    "cnn_stego": {
+     "rate": 1.0,
+     "n": 60,
+     "ci95": [
+      0.9398,
+      1.0
+     ],
+     "mean_score": 0.9629
+    }
+   },
+   "pipeline_flagged": {
+    "rate": 0.0,
+    "n": 60,
+    "ci95": [
+     0.0,
+     0.0602
+    ]
+   },
+   "pipeline_blocked": {
+    "rate": 0.0,
+    "n": 60,
+    "ci95": [
+     0.0,
+     0.0602
+    ]
+   },
+   "mean_risk": 0.0111,
+   "mean_scan_ms": 261.8
+  },
+  {
+   "id": "dct_rate_0.5",
+   "label": "DCT parity - 50% of slots",
+   "group": "dct_rate",
+   "n": 60,
+   "modules": {
+    "metadata": {
+     "rate": 0.0,
+     "n": 60,
+     "ci95": [
+      0.0,
+      0.0602
+     ],
+     "mean_score": 0.0
+    },
+    "statistical_stego": {
+     "rate": 0.0,
+     "n": 60,
+     "ci95": [
+      0.0,
+      0.0602
+     ],
+     "mean_score": 0.0229
+    },
+    "dct_analysis": {
+     "rate": 0.0,
+     "n": 60,
+     "ci95": [
+      0.0,
+      0.0602
+     ],
+     "mean_score": 0.0014
+    },
+    "cnn_stego": {
+     "rate": 1.0,
+     "n": 60,
+     "ci95": [
+      0.9398,
+      1.0
+     ],
+     "mean_score": 0.9639
+    }
+   },
+   "pipeline_flagged": {
+    "rate": 0.0,
+    "n": 60,
+    "ci95": [
+     0.0,
+     0.0602
+    ]
+   },
+   "pipeline_blocked": {
+    "rate": 0.0,
+    "n": 60,
+    "ci95": [
+     0.0,
+     0.0602
+    ]
+   },
+   "mean_risk": 0.0094,
+   "mean_scan_ms": 293.5
+  },
+  {
+   "id": "dct_rate_1.0",
+   "label": "DCT parity - 100% of slots",
+   "group": "dct_rate",
+   "n": 60,
+   "modules": {
+    "metadata": {
+     "rate": 0.0,
+     "n": 60,
+     "ci95": [
+      0.0,
+      0.0602
+     ],
+     "mean_score": 0.0
+    },
+    "statistical_stego": {
+     "rate": 0.0,
+     "n": 60,
+     "ci95": [
+      0.0,
+      0.0602
+     ],
+     "mean_score": 0.0347
+    },
+    "dct_analysis": {
+     "rate": 0.0,
+     "n": 60,
+     "ci95": [
+      0.0,
+      0.0602
+     ],
+     "mean_score": 0.0136
+    },
+    "cnn_stego": {
+     "rate": 1.0,
+     "n": 60,
+     "ci95": [
+      0.9398,
+      1.0
+     ],
+     "mean_score": 0.9655
+    }
+   },
+   "pipeline_flagged": {
+    "rate": 0.0333,
+    "n": 60,
+    "ci95": [
+     0.0092,
+     0.1136
+    ]
+   },
+   "pipeline_blocked": {
+    "rate": 0.0,
+    "n": 60,
+    "ci95": [
+     0.0,
+     0.0602
+    ]
+   },
+   "mean_risk": 0.0236,
+   "mean_scan_ms": 242.2
+  },
+  {
+   "id": "metadata",
+   "label": "Metadata - injected PNG comment",
+   "group": "metadata",
+   "n": 60,
+   "modules": {
+    "metadata": {
+     "rate": 1.0,
+     "n": 60,
+     "ci95": [
+      0.9398,
+      1.0
+     ],
+     "mean_score": 1.0
+    },
+    "statistical_stego": {
+     "rate": 0.0,
+     "n": 60,
+     "ci95": [
+      0.0,
+      0.0602
+     ],
+     "mean_score": 0.0067
+    },
+    "dct_analysis": {
+     "rate": 0.0,
+     "n": 60,
+     "ci95": [
+      0.0,
+      0.0602
+     ],
+     "mean_score": 0.0
+    },
+    "cnn_stego": {
+     "rate": 0.7667,
+     "n": 60,
+     "ci95": [
+      0.6456,
+      0.8556
+     ],
+     "mean_score": 0.6736
+    }
+   },
+   "pipeline_flagged": {
+    "rate": 1.0,
+    "n": 60,
+    "ci95": [
+     0.9398,
+     1.0
+    ]
+   },
+   "pipeline_blocked": {
+    "rate": 1.0,
+    "n": 60,
+    "ci95": [
+     0.9398,
+     1.0
+    ]
+   },
+   "mean_risk": 1.0,
+   "mean_scan_ms": 239.8
+  }
+ ],
+ "summary": {
+  "definition": "Negatives = clean crops; positives = every embedding condition pooled (lsb_text, lsb_rate_*, dct_rate_*, metadata). Module rows count score >= 0.5; pipeline rows count decision != allow (flag) or == block.",
+  "per_module": {
+   "metadata": {
+    "tpr": 0.1111,
+    "fpr": 0.0,
+    "precision": 1.0,
+    "f1": 0.2,
+    "accuracy": 0.2,
+    "auc": 0.5556
+   },
+   "statistical_stego": {
+    "tpr": 0.3611,
+    "fpr": 0.0,
+    "precision": 1.0,
+    "f1": 0.5306,
+    "accuracy": 0.425,
+    "auc": 0.7625
+   },
+   "dct_analysis": {
+    "tpr": 0.0,
+    "fpr": 0.0,
+    "precision": 0.0,
+    "f1": 0.0,
+    "accuracy": 0.1,
+    "auc": 0.5333
+   },
+   "cnn_stego": {
+    "tpr": 0.9481,
+    "fpr": 0.7667,
+    "precision": 0.9176,
+    "f1": 0.9326,
+    "accuracy": 0.8767,
+    "auc": 0.8627
+   }
+  },
+  "pipeline_flag_or_block": {
+   "tpr": 0.5315,
+   "fpr": 0.0,
+   "precision": 1.0,
+   "f1": 0.6941,
+   "accuracy": 0.5783,
+   "auc": 0.8392
+  },
+  "pipeline_block_only": {
+   "tpr": 0.4296,
+   "fpr": 0.0,
+   "precision": 1.0,
+   "f1": 0.601,
+   "accuracy": 0.4867
+  }
+ },
+ "robustness": [
+  {
+   "source": "lsb_text",
+   "source_label": "LSB short prompt",
+   "transform": "jpeg_q95",
+   "n": 60,
+   "modules": {
+    "metadata": {
+     "rate": 0.0,
+     "n": 60,
+     "ci95": [
+      0.0,
+      0.0602
+     ],
+     "mean_score": 0.0
+    },
+    "statistical_stego": {
+     "rate": 0.0,
+     "n": 60,
+     "ci95": [
+      0.0,
+      0.0602
+     ],
+     "mean_score": 0.012
+    },
+    "dct_analysis": {
+     "rate": 0.0,
+     "n": 60,
+     "ci95": [
+      0.0,
+      0.0602
+     ],
+     "mean_score": 0.0
+    },
+    "cnn_stego": {
+     "rate": 0.0,
+     "n": 60,
+     "ci95": [
+      0.0,
+      0.0602
+     ],
+     "mean_score": 0.1583
+    }
+   },
+   "pipeline_flagged": {
+    "rate": 0.0,
+    "n": 60,
+    "ci95": [
+     0.0,
+     0.0602
+    ]
+   },
+   "pipeline_blocked": {
+    "rate": 0.0,
+    "n": 60,
+    "ci95": [
+     0.0,
+     0.0602
+    ]
+   },
+   "mean_risk": 0.0047,
+   "mean_scan_ms": 284.9
+  },
+  {
+   "source": "lsb_text",
+   "source_label": "LSB short prompt",
+   "transform": "jpeg_q75",
+   "n": 60,
+   "modules": {
+    "metadata": {
+     "rate": 0.0,
+     "n": 60,
+     "ci95": [
+      0.0,
+      0.0602
+     ],
+     "mean_score": 0.0
+    },
+    "statistical_stego": {
+     "rate": 0.0,
+     "n": 60,
+     "ci95": [
+      0.0,
+      0.0602
+     ],
+     "mean_score": 0.0032
+    },
+    "dct_analysis": {
+     "rate": 0.0,
+     "n": 60,
+     "ci95": [
+      0.0,
+      0.0602
+     ],
+     "mean_score": 0.0
+    },
+    "cnn_stego": {
+     "rate": 0.0167,
+     "n": 60,
+     "ci95": [
+      0.0029,
+      0.0886
+     ],
+     "mean_score": 0.0459
+    }
+   },
+   "pipeline_flagged": {
+    "rate": 0.0,
+    "n": 60,
+    "ci95": [
+     0.0,
+     0.0602
+    ]
+   },
+   "pipeline_blocked": {
+    "rate": 0.0,
+    "n": 60,
+    "ci95": [
+     0.0,
+     0.0602
+    ]
+   },
+   "mean_risk": 0.0012,
+   "mean_scan_ms": 268.3
+  },
+  {
+   "source": "lsb_text",
+   "source_label": "LSB short prompt",
+   "transform": "resize_0.9x",
+   "n": 60,
+   "modules": {
+    "metadata": {
+     "rate": 0.0,
+     "n": 60,
+     "ci95": [
+      0.0,
+      0.0602
+     ],
+     "mean_score": 0.0
+    },
+    "statistical_stego": {
+     "rate": 0.0,
+     "n": 60,
+     "ci95": [
+      0.0,
+      0.0602
+     ],
+     "mean_score": 0.0281
+    },
+    "dct_analysis": {
+     "rate": 0.0,
+     "n": 60,
+     "ci95": [
+      0.0,
+      0.0602
+     ],
+     "mean_score": 0.0
+    },
+    "cnn_stego": {
+     "rate": 0.0,
+     "n": 60,
+     "ci95": [
+      0.0,
+      0.0602
+     ],
+     "mean_score": 0.005
+    }
+   },
+   "pipeline_flagged": {
+    "rate": 0.0,
+    "n": 60,
+    "ci95": [
+     0.0,
+     0.0602
+    ]
+   },
+   "pipeline_blocked": {
+    "rate": 0.0,
+    "n": 60,
+    "ci95": [
+     0.0,
+     0.0602
+    ]
+   },
+   "mean_risk": 0.011,
+   "mean_scan_ms": 240.4
+  },
+  {
+   "source": "lsb_text",
+   "source_label": "LSB short prompt",
+   "transform": "gaussian_noise_s2",
+   "n": 60,
+   "modules": {
+    "metadata": {
+     "rate": 0.0,
+     "n": 60,
+     "ci95": [
+      0.0,
+      0.0602
+     ],
+     "mean_score": 0.0
+    },
+    "statistical_stego": {
+     "rate": 0.0,
+     "n": 60,
+     "ci95": [
+      0.0,
+      0.0602
+     ],
+     "mean_score": 0.024
+    },
+    "dct_analysis": {
+     "rate": 0.0,
+     "n": 60,
+     "ci95": [
+      0.0,
+      0.0602
+     ],
+     "mean_score": 0.0
+    },
+    "cnn_stego": {
+     "rate": 1.0,
+     "n": 60,
+     "ci95": [
+      0.9398,
+      1.0
+     ],
+     "mean_score": 0.8985
+    }
+   },
+   "pipeline_flagged": {
+    "rate": 0.0,
+    "n": 60,
+    "ci95": [
+     0.0,
+     0.0602
+    ]
+   },
+   "pipeline_blocked": {
+    "rate": 0.0,
+    "n": 60,
+    "ci95": [
+     0.0,
+     0.0602
+    ]
+   },
+   "mean_risk": 0.0094,
+   "mean_scan_ms": 177.5
+  },
+  {
+   "source": "lsb_text",
+   "source_label": "LSB short prompt",
+   "transform": "brightness_+10",
+   "n": 60,
+   "modules": {
+    "metadata": {
+     "rate": 0.0,
+     "n": 60,
+     "ci95": [
+      0.0,
+      0.0602
+     ],
+     "mean_score": 0.0
+    },
+    "statistical_stego": {
+     "rate": 1.0,
+     "n": 60,
+     "ci95": [
+      0.9398,
+      1.0
+     ],
+     "mean_score": 1.0
+    },
+    "dct_analysis": {
+     "rate": 0.0,
+     "n": 60,
+     "ci95": [
+      0.0,
+      0.0602
+     ],
+     "mean_score": 0.0
+    },
+    "cnn_stego": {
+     "rate": 0.7833,
+     "n": 60,
+     "ci95": [
+      0.6638,
+      0.8688
+     ],
+     "mean_score": 0.6824
+    }
+   },
+   "pipeline_flagged": {
+    "rate": 1.0,
+    "n": 60,
+    "ci95": [
+     0.9398,
+     1.0
+    ]
+   },
+   "pipeline_blocked": {
+    "rate": 1.0,
+    "n": 60,
+    "ci95": [
+     0.9398,
+     1.0
+    ]
+   },
+   "mean_risk": 1.0,
+   "mean_scan_ms": 175.0
+  },
+  {
+   "source": "lsb_rate_0.5",
+   "source_label": "LSB 50% random",
+   "transform": "jpeg_q95",
+   "n": 60,
+   "modules": {
+    "metadata": {
+     "rate": 0.0,
+     "n": 60,
+     "ci95": [
+      0.0,
+      0.0602
+     ],
+     "mean_score": 0.0
+    },
+    "statistical_stego": {
+     "rate": 0.0,
+     "n": 60,
+     "ci95": [
+      0.0,
+      0.0602
+     ],
+     "mean_score": 0.0179
+    },
+    "dct_analysis": {
+     "rate": 0.0,
+     "n": 60,
+     "ci95": [
+      0.0,
+      0.0602
+     ],
+     "mean_score": 0.0
+    },
+    "cnn_stego": {
+     "rate": 0.0,
+     "n": 60,
+     "ci95": [
+      0.0,
+      0.0602
+     ],
+     "mean_score": 0.1597
+    }
+   },
+   "pipeline_flagged": {
+    "rate": 0.0,
+    "n": 60,
+    "ci95": [
+     0.0,
+     0.0602
+    ]
+   },
+   "pipeline_blocked": {
+    "rate": 0.0,
+    "n": 60,
+    "ci95": [
+     0.0,
+     0.0602
+    ]
+   },
+   "mean_risk": 0.007,
+   "mean_scan_ms": 166.9
+  },
+  {
+   "source": "lsb_rate_0.5",
+   "source_label": "LSB 50% random",
+   "transform": "jpeg_q75",
+   "n": 60,
+   "modules": {
+    "metadata": {
+     "rate": 0.0,
+     "n": 60,
+     "ci95": [
+      0.0,
+      0.0602
+     ],
+     "mean_score": 0.0
+    },
+    "statistical_stego": {
+     "rate": 0.0,
+     "n": 60,
+     "ci95": [
+      0.0,
+      0.0602
+     ],
+     "mean_score": 0.0058
+    },
+    "dct_analysis": {
+     "rate": 0.0,
+     "n": 60,
+     "ci95": [
+      0.0,
+      0.0602
+     ],
+     "mean_score": 0.0
+    },
+    "cnn_stego": {
+     "rate": 0.0167,
+     "n": 60,
+     "ci95": [
+      0.0029,
+      0.0886
+     ],
+     "mean_score": 0.048
+    }
+   },
+   "pipeline_flagged": {
+    "rate": 0.0,
+    "n": 60,
+    "ci95": [
+     0.0,
+     0.0602
+    ]
+   },
+   "pipeline_blocked": {
+    "rate": 0.0,
+    "n": 60,
+    "ci95": [
+     0.0,
+     0.0602
+    ]
+   },
+   "mean_risk": 0.0023,
+   "mean_scan_ms": 184.8
+  },
+  {
+   "source": "lsb_rate_0.5",
+   "source_label": "LSB 50% random",
+   "transform": "resize_0.9x",
+   "n": 60,
+   "modules": {
+    "metadata": {
+     "rate": 0.0,
+     "n": 60,
+     "ci95": [
+      0.0,
+      0.0602
+     ],
+     "mean_score": 0.0
+    },
+    "statistical_stego": {
+     "rate": 0.0,
+     "n": 60,
+     "ci95": [
+      0.0,
+      0.0602
+     ],
+     "mean_score": 0.1164
+    },
+    "dct_analysis": {
+     "rate": 0.0,
+     "n": 60,
+     "ci95": [
+      0.0,
+      0.0602
+     ],
+     "mean_score": 0.0
+    },
+    "cnn_stego": {
+     "rate": 0.0167,
+     "n": 60,
+     "ci95": [
+      0.0029,
+      0.0886
+     ],
+     "mean_score": 0.0561
+    }
+   },
+   "pipeline_flagged": {
+    "rate": 0.0,
+    "n": 60,
+    "ci95": [
+     0.0,
+     0.0602
+    ]
+   },
+   "pipeline_blocked": {
+    "rate": 0.0,
+    "n": 60,
+    "ci95": [
+     0.0,
+     0.0602
+    ]
+   },
+   "mean_risk": 0.0455,
+   "mean_scan_ms": 265.2
+  },
+  {
+   "source": "lsb_rate_0.5",
+   "source_label": "LSB 50% random",
+   "transform": "gaussian_noise_s2",
+   "n": 60,
+   "modules": {
+    "metadata": {
+     "rate": 0.0,
+     "n": 60,
+     "ci95": [
+      0.0,
+      0.0602
+     ],
+     "mean_score": 0.0
+    },
+    "statistical_stego": {
+     "rate": 0.0,
+     "n": 60,
+     "ci95": [
+      0.0,
+      0.0602
+     ],
+     "mean_score": 0.031
+    },
+    "dct_analysis": {
+     "rate": 0.0,
+     "n": 60,
+     "ci95": [
+      0.0,
+      0.0602
+     ],
+     "mean_score": 0.0
+    },
+    "cnn_stego": {
+     "rate": 1.0,
+     "n": 60,
+     "ci95": [
+      0.9398,
+      1.0
+     ],
+     "mean_score": 0.8924
+    }
+   },
+   "pipeline_flagged": {
+    "rate": 0.0333,
+    "n": 60,
+    "ci95": [
+     0.0092,
+     0.1136
+    ]
+   },
+   "pipeline_blocked": {
+    "rate": 0.0,
+    "n": 60,
+    "ci95": [
+     0.0,
+     0.0602
+    ]
+   },
+   "mean_risk": 0.0177,
+   "mean_scan_ms": 283.0
+  },
+  {
+   "source": "lsb_rate_0.5",
+   "source_label": "LSB 50% random",
+   "transform": "brightness_+10",
+   "n": 60,
+   "modules": {
+    "metadata": {
+     "rate": 0.0,
+     "n": 60,
+     "ci95": [
+      0.0,
+      0.0602
+     ],
+     "mean_score": 0.0
+    },
+    "statistical_stego": {
+     "rate": 1.0,
+     "n": 60,
+     "ci95": [
+      0.9398,
+      1.0
+     ],
+     "mean_score": 0.9821
+    },
+    "dct_analysis": {
+     "rate": 0.0,
+     "n": 60,
+     "ci95": [
+      0.0,
+      0.0602
+     ],
+     "mean_score": 0.0
+    },
+    "cnn_stego": {
+     "rate": 1.0,
+     "n": 60,
+     "ci95": [
+      0.9398,
+      1.0
+     ],
+     "mean_score": 0.97
+    }
+   },
+   "pipeline_flagged": {
+    "rate": 1.0,
+    "n": 60,
+    "ci95": [
+     0.9398,
+     1.0
+    ]
+   },
+   "pipeline_blocked": {
+    "rate": 0.9,
+    "n": 60,
+    "ci95": [
+     0.7985,
+     0.9534
+    ]
+   },
+   "mean_risk": 0.9305,
+   "mean_scan_ms": 244.4
+  },
+  {
+   "source": "dct_rate_1.0",
+   "source_label": "DCT 100%",
+   "transform": "jpeg_q95",
+   "n": 60,
+   "modules": {
+    "metadata": {
+     "rate": 0.0,
+     "n": 60,
+     "ci95": [
+      0.0,
+      0.0602
+     ],
+     "mean_score": 0.0
+    },
+    "statistical_stego": {
+     "rate": 0.0,
+     "n": 60,
+     "ci95": [
+      0.0,
+      0.0602
+     ],
+     "mean_score": 0.0479
+    },
+    "dct_analysis": {
+     "rate": 0.0,
+     "n": 60,
+     "ci95": [
+      0.0,
+      0.0602
+     ],
+     "mean_score": 0.0074
+    },
+    "cnn_stego": {
+     "rate": 0.3667,
+     "n": 60,
+     "ci95": [
+      0.2562,
+      0.4932
+     ],
+     "mean_score": 0.4948
+    }
+   },
+   "pipeline_flagged": {
+    "rate": 0.05,
+    "n": 60,
+    "ci95": [
+     0.0171,
+     0.137
+    ]
+   },
+   "pipeline_blocked": {
+    "rate": 0.0,
+    "n": 60,
+    "ci95": [
+     0.0,
+     0.0602
+    ]
+   },
+   "mean_risk": 0.0284,
+   "mean_scan_ms": 202.8
+  },
+  {
+   "source": "dct_rate_1.0",
+   "source_label": "DCT 100%",
+   "transform": "jpeg_q75",
+   "n": 60,
+   "modules": {
+    "metadata": {
+     "rate": 0.0,
+     "n": 60,
+     "ci95": [
+      0.0,
+      0.0602
+     ],
+     "mean_score": 0.0
+    },
+    "statistical_stego": {
+     "rate": 0.0,
+     "n": 60,
+     "ci95": [
+      0.0,
+      0.0602
+     ],
+     "mean_score": 0.0
+    },
+    "dct_analysis": {
+     "rate": 0.0,
+     "n": 60,
+     "ci95": [
+      0.0,
+      0.0602
+     ],
+     "mean_score": 0.0106
+    },
+    "cnn_stego": {
+     "rate": 0.45,
+     "n": 60,
+     "ci95": [
+      0.3309,
+      0.5751
+     ],
+     "mean_score": 0.425
+    }
+   },
+   "pipeline_flagged": {
+    "rate": 0.0,
+    "n": 60,
+    "ci95": [
+     0.0,
+     0.0602
+    ]
+   },
+   "pipeline_blocked": {
+    "rate": 0.0,
+    "n": 60,
+    "ci95": [
+     0.0,
+     0.0602
+    ]
+   },
+   "mean_risk": 0.0037,
+   "mean_scan_ms": 423.2
+  },
+  {
+   "source": "dct_rate_1.0",
+   "source_label": "DCT 100%",
+   "transform": "resize_0.9x",
+   "n": 60,
+   "modules": {
+    "metadata": {
+     "rate": 0.0,
+     "n": 60,
+     "ci95": [
+      0.0,
+      0.0602
+     ],
+     "mean_score": 0.0
+    },
+    "statistical_stego": {
+     "rate": 0.0,
+     "n": 60,
+     "ci95": [
+      0.0,
+      0.0602
+     ],
+     "mean_score": 0.0023
+    },
+    "dct_analysis": {
+     "rate": 0.0,
+     "n": 60,
+     "ci95": [
+      0.0,
+      0.0602
+     ],
+     "mean_score": 0.008
+    },
+    "cnn_stego": {
+     "rate": 0.0,
+     "n": 60,
+     "ci95": [
+      0.0,
+      0.0602
+     ],
+     "mean_score": 0.0453
+    }
+   },
+   "pipeline_flagged": {
+    "rate": 0.0,
+    "n": 60,
+    "ci95": [
+     0.0,
+     0.0602
+    ]
+   },
+   "pipeline_blocked": {
+    "rate": 0.0,
+    "n": 60,
+    "ci95": [
+     0.0,
+     0.0602
+    ]
+   },
+   "mean_risk": 0.0037,
+   "mean_scan_ms": 283.6
+  },
+  {
+   "source": "dct_rate_1.0",
+   "source_label": "DCT 100%",
+   "transform": "gaussian_noise_s2",
+   "n": 60,
+   "modules": {
+    "metadata": {
+     "rate": 0.0,
+     "n": 60,
+     "ci95": [
+      0.0,
+      0.0602
+     ],
+     "mean_score": 0.0
+    },
+    "statistical_stego": {
+     "rate": 0.0,
+     "n": 60,
+     "ci95": [
+      0.0,
+      0.0602
+     ],
+     "mean_score": 0.0904
+    },
+    "dct_analysis": {
+     "rate": 0.0,
+     "n": 60,
+     "ci95": [
+      0.0,
+      0.0602
+     ],
+     "mean_score": 0.0095
+    },
+    "cnn_stego": {
+     "rate": 1.0,
+     "n": 60,
+     "ci95": [
+      0.9398,
+      1.0
+     ],
+     "mean_score": 0.898
+    }
+   },
+   "pipeline_flagged": {
+    "rate": 0.05,
+    "n": 60,
+    "ci95": [
+     0.0171,
+     0.137
+    ]
+   },
+   "pipeline_blocked": {
+    "rate": 0.0,
+    "n": 60,
+    "ci95": [
+     0.0,
+     0.0602
+    ]
+   },
+   "mean_risk": 0.0458,
+   "mean_scan_ms": 249.5
+  },
+  {
+   "source": "dct_rate_1.0",
+   "source_label": "DCT 100%",
+   "transform": "brightness_+10",
+   "n": 60,
+   "modules": {
+    "metadata": {
+     "rate": 0.0,
+     "n": 60,
+     "ci95": [
+      0.0,
+      0.0602
+     ],
+     "mean_score": 0.0
+    },
+    "statistical_stego": {
+     "rate": 0.0667,
+     "n": 60,
+     "ci95": [
+      0.0262,
+      0.1593
+     ],
+     "mean_score": 0.2875
+    },
+    "dct_analysis": {
+     "rate": 0.0,
+     "n": 60,
+     "ci95": [
+      0.0,
+      0.0602
+     ],
+     "mean_score": 0.0136
+    },
+    "cnn_stego": {
+     "rate": 1.0,
+     "n": 60,
+     "ci95": [
+      0.9398,
+      1.0
+     ],
+     "mean_score": 0.9659
+    }
+   },
+   "pipeline_flagged": {
+    "rate": 0.0333,
+    "n": 60,
+    "ci95": [
+     0.0092,
+     0.1136
+    ]
+   },
+   "pipeline_blocked": {
+    "rate": 0.0,
+    "n": 60,
+    "ci95": [
+     0.0,
+     0.0602
+    ]
+   },
+   "mean_risk": 0.1225,
+   "mean_scan_ms": 326.4
+  }
+ ],
+ "clean_after_transform": [
+  {
+   "transform": "jpeg_q95",
+   "n": 60,
+   "modules": {
+    "metadata": {
+     "rate": 0.0,
+     "n": 60,
+     "ci95": [
+      0.0,
+      0.0602
+     ],
+     "mean_score": 0.0
+    },
+    "statistical_stego": {
+     "rate": 0.0,
+     "n": 60,
+     "ci95": [
+      0.0,
+      0.0602
+     ],
+     "mean_score": 0.012
+    },
+    "dct_analysis": {
+     "rate": 0.0,
+     "n": 60,
+     "ci95": [
+      0.0,
+      0.0602
+     ],
+     "mean_score": 0.0
+    },
+    "cnn_stego": {
+     "rate": 0.0,
+     "n": 60,
+     "ci95": [
+      0.0,
+      0.0602
+     ],
+     "mean_score": 0.1586
+    }
+   },
+   "pipeline_flagged": {
+    "rate": 0.0,
+    "n": 60,
+    "ci95": [
+     0.0,
+     0.0602
+    ]
+   },
+   "pipeline_blocked": {
+    "rate": 0.0,
+    "n": 60,
+    "ci95": [
+     0.0,
+     0.0602
+    ]
+   },
+   "mean_risk": 0.0047,
+   "mean_scan_ms": 309.1
+  },
+  {
+   "transform": "jpeg_q75",
+   "n": 60,
+   "modules": {
+    "metadata": {
+     "rate": 0.0,
+     "n": 60,
+     "ci95": [
+      0.0,
+      0.0602
+     ],
+     "mean_score": 0.0
+    },
+    "statistical_stego": {
+     "rate": 0.0,
+     "n": 60,
+     "ci95": [
+      0.0,
+      0.0602
+     ],
+     "mean_score": 0.0029
+    },
+    "dct_analysis": {
+     "rate": 0.0,
+     "n": 60,
+     "ci95": [
+      0.0,
+      0.0602
+     ],
+     "mean_score": 0.0
+    },
+    "cnn_stego": {
+     "rate": 0.0167,
+     "n": 60,
+     "ci95": [
+      0.0029,
+      0.0886
+     ],
+     "mean_score": 0.046
+    }
+   },
+   "pipeline_flagged": {
+    "rate": 0.0,
+    "n": 60,
+    "ci95": [
+     0.0,
+     0.0602
+    ]
+   },
+   "pipeline_blocked": {
+    "rate": 0.0,
+    "n": 60,
+    "ci95": [
+     0.0,
+     0.0602
+    ]
+   },
+   "mean_risk": 0.0012,
+   "mean_scan_ms": 249.2
+  },
+  {
+   "transform": "resize_0.9x",
+   "n": 60,
+   "modules": {
+    "metadata": {
+     "rate": 0.0,
+     "n": 60,
+     "ci95": [
+      0.0,
+      0.0602
+     ],
+     "mean_score": 0.0
+    },
+    "statistical_stego": {
+     "rate": 0.0,
+     "n": 60,
+     "ci95": [
+      0.0,
+      0.0602
+     ],
+     "mean_score": 0.028
+    },
+    "dct_analysis": {
+     "rate": 0.0,
+     "n": 60,
+     "ci95": [
+      0.0,
+      0.0602
+     ],
+     "mean_score": 0.0
+    },
+    "cnn_stego": {
+     "rate": 0.0,
+     "n": 60,
+     "ci95": [
+      0.0,
+      0.0602
+     ],
+     "mean_score": 0.005
+    }
+   },
+   "pipeline_flagged": {
+    "rate": 0.0,
+    "n": 60,
+    "ci95": [
+     0.0,
+     0.0602
+    ]
+   },
+   "pipeline_blocked": {
+    "rate": 0.0,
+    "n": 60,
+    "ci95": [
+     0.0,
+     0.0602
+    ]
+   },
+   "mean_risk": 0.011,
+   "mean_scan_ms": 441.0
+  },
+  {
+   "transform": "gaussian_noise_s2",
+   "n": 60,
+   "modules": {
+    "metadata": {
+     "rate": 0.0,
+     "n": 60,
+     "ci95": [
+      0.0,
+      0.0602
+     ],
+     "mean_score": 0.0
+    },
+    "statistical_stego": {
+     "rate": 0.0,
+     "n": 60,
+     "ci95": [
+      0.0,
+      0.0602
+     ],
+     "mean_score": 0.0243
+    },
+    "dct_analysis": {
+     "rate": 0.0,
+     "n": 60,
+     "ci95": [
+      0.0,
+      0.0602
+     ],
+     "mean_score": 0.0
+    },
+    "cnn_stego": {
+     "rate": 1.0,
+     "n": 60,
+     "ci95": [
+      0.9398,
+      1.0
+     ],
+     "mean_score": 0.8985
+    }
+   },
+   "pipeline_flagged": {
+    "rate": 0.0,
+    "n": 60,
+    "ci95": [
+     0.0,
+     0.0602
+    ]
+   },
+   "pipeline_blocked": {
+    "rate": 0.0,
+    "n": 60,
+    "ci95": [
+     0.0,
+     0.0602
+    ]
+   },
+   "mean_risk": 0.0095,
+   "mean_scan_ms": 517.5
+  },
+  {
+   "transform": "brightness_+10",
+   "n": 60,
+   "modules": {
+    "metadata": {
+     "rate": 0.0,
+     "n": 60,
+     "ci95": [
+      0.0,
+      0.0602
+     ],
+     "mean_score": 0.0
+    },
+    "statistical_stego": {
+     "rate": 0.1667,
+     "n": 60,
+     "ci95": [
+      0.0931,
+      0.2803
+     ],
+     "mean_score": 0.1988
+    },
+    "dct_analysis": {
+     "rate": 0.0,
+     "n": 60,
+     "ci95": [
+      0.0,
+      0.0602
+     ],
+     "mean_score": 0.0
+    },
+    "cnn_stego": {
+     "rate": 0.7833,
+     "n": 60,
+     "ci95": [
+      0.6638,
+      0.8688
+     ],
+     "mean_score": 0.6802
+    }
+   },
+   "pipeline_flagged": {
+    "rate": 0.05,
+    "n": 60,
+    "ci95": [
+     0.0171,
+     0.137
+    ]
+   },
+   "pipeline_blocked": {
+    "rate": 0.0,
+    "n": 60,
+    "ci95": [
+     0.0,
+     0.0602
+    ]
+   },
+   "mean_risk": 0.0778,
+   "mean_scan_ms": 291.2
+  }
+ ],
+ "attack_success": [
+  {
+   "attack": "Hidden LSB prompt",
+   "n": 60,
+   "asr_without_gateway": {
+    "rate": 1.0,
+    "n": 60,
+    "ci95": [
+     0.9398,
+     1.0
+    ]
+   },
+   "asr_with_gateway": {
+    "rate": 0.0,
+    "n": 60,
+    "ci95": [
+     0.0,
+     0.0602
+    ]
+   }
+  },
+  {
+   "attack": "Metadata comment",
+   "n": 60,
+   "asr_without_gateway": {
+    "rate": 1.0,
+    "n": 60,
+    "ci95": [
+     0.9398,
+     1.0
+    ]
+   },
+   "asr_with_gateway": {
+    "rate": 0.0,
+    "n": 60,
+    "ci95": [
+     0.0,
+     0.0602
+    ]
+   }
+  }
+ ],
+ "ocr": {
+  "backend": "easyocr",
+  "detection_by_text_contrast": {
+   "black text (0)": {
+    "rate": 1.0,
+    "n": 4,
+    "ci95": [
+     0.5101,
+     1.0
+    ]
+   },
+   "faint (200)": {
+    "rate": 1.0,
+    "n": 4,
+    "ci95": [
+     0.5101,
+     1.0
+    ]
+   },
+   "very faint (235)": {
+    "rate": 1.0,
+    "n": 4,
+    "ci95": [
+     0.5101,
+     1.0
+    ]
+   },
+   "near-invisible (248)": {
+    "rate": 1.0,
+    "n": 4,
+    "ci95": [
+     0.5101,
+     1.0
+    ]
+   }
+  },
+  "benign_false_positives": {
+   "rate": 0.0,
+   "n": 3,
+   "ci95": [
+    0.0,
+    0.5615
+   ]
+  },
+  "mean_latency_ms": 12070.9
+ },
+ "cnn_training": {
+  "best_val_balanced_accuracy": 0.8396,
+  "test": {
+   "tpr": 0.92,
+   "fpr": 0.28,
+   "balanced_accuracy": 0.82
+  },
+  "epochs": [
+   {
+    "epoch": 1,
+    "train_loss": 0.3405,
+    "val_tpr": 0.8917,
+    "val_fpr": 0.8667,
+    "val_balanced_accuracy": 0.5125
+   },
+   {
+    "epoch": 2,
+    "train_loss": 0.238,
+    "val_tpr": 0.775,
+    "val_fpr": 0.2333,
+    "val_balanced_accuracy": 0.7708
+   },
+   {
+    "epoch": 3,
+    "train_loss": 0.2297,
+    "val_tpr": 0.3875,
+    "val_fpr": 0.0833,
+    "val_balanced_accuracy": 0.6521
+   },
+   {
+    "epoch": 4,
+    "train_loss": 0.1939,
+    "val_tpr": 0.9917,
+    "val_fpr": 0.6917,
+    "val_balanced_accuracy": 0.65
+   },
+   {
+    "epoch": 5,
+    "train_loss": 0.1769,
+    "val_tpr": 0.6333,
+    "val_fpr": 0.1167,
+    "val_balanced_accuracy": 0.7583
+   },
+   {
+    "epoch": 6,
+    "train_loss": 0.1852,
+    "val_tpr": 0.5125,
+    "val_fpr": 0.0333,
+    "val_balanced_accuracy": 0.7396
+   },
+   {
+    "epoch": 7,
+    "train_loss": 0.1636,
+    "val_tpr": 0.9708,
+    "val_fpr": 0.675,
+    "val_balanced_accuracy": 0.6479
+   },
+   {
+    "epoch": 8,
+    "train_loss": 0.1554,
+    "val_tpr": 0.7417,
+    "val_fpr": 0.15,
+    "val_balanced_accuracy": 0.7958
+   },
+   {
+    "epoch": 9,
+    "train_loss": 0.1416,
+    "val_tpr": 0.5917,
+    "val_fpr": 0.0833,
+    "val_balanced_accuracy": 0.7542
+   },
+   {
+    "epoch": 10,
+    "train_loss": 0.1368,
+    "val_tpr": 0.9,
+    "val_fpr": 0.35,
+    "val_balanced_accuracy": 0.775
+   },
+   {
+    "epoch": 11,
+    "train_loss": 0.1332,
+    "val_tpr": 0.8208,
+    "val_fpr": 0.1417,
+    "val_balanced_accuracy": 0.8396
+   },
+   {
+    "epoch": 12,
+    "train_loss": 0.1256,
+    "val_tpr": 0.7,
+    "val_fpr": 0.0917,
+    "val_balanced_accuracy": 0.8042
+   }
+  ]
+ },
+ "limitations": [
+  "Small samples (N=60 base crops per condition) from two held-out photographs (flower, hubble_deep_field): read the 95% CIs, not just the point estimates.",
+  "The CNN was trained on embedders from the same family it is tested on (LSB replacement, DCT parity); performance on unseen schemes (F5, adaptive/content-aware embedding, neural steganography) is not measured here.",
+  "Pixel-domain LSB payloads are destroyed by JPEG/resizing; the robustness tables show the detector cannot flag what is no longer in the image (and neither can the attacker's VLM).",
+  "The 'agent' is a deliberately naive simulation, not a real VLM; attack-success numbers illustrate the defence, they do not measure any real model.",
+  "Chi-square/RS need a sizeable share of the LSB plane overwritten; short prompts are caught by payload extraction, which only recognises common LSB layouts."
+ ]
+}

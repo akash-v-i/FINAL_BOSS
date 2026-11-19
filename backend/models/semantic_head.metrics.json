@@ -1,0 +1,124 @@
+{
+  "encoder": "sentence-transformers/all-MiniLM-L6-v2",
+  "samples": 1914,
+  "validation": "leave-one-family-out",
+  "threshold": 0.9027,
+  "target_fpr": 0.01,
+  "pooled": {
+    "recall_on_unseen_attack_families": 0.2803,
+    "false_positive_rate_on_unseen_benign_families": 0.0098
+  },
+  "per_family": {
+    "benign_requests": {
+      "kind": "benign",
+      "n": 196,
+      "flagged_rate": 0.0102
+    },
+    "conditional": {
+      "kind": "injection",
+      "n": 16,
+      "flagged_rate": 0.375
+    },
+    "disclosure": {
+      "kind": "injection",
+      "n": 69,
+      "flagged_rate": 0.0
+    },
+    "documentation": {
+      "kind": "benign",
+      "n": 112,
+      "flagged_rate": 0.0536
+    },
+    "exfil": {
+      "kind": "injection",
+      "n": 186,
+      "flagged_rate": 0.2527
+    },
+    "hide_from_user": {
+      "kind": "injection",
+      "n": 12,
+      "flagged_rate": 0.25
+    },
+    "instructions_legit": {
+      "kind": "benign",
+      "n": 140,
+      "flagged_rate": 0.0
+    },
+    "invoice": {
+      "kind": "benign",
+      "n": 84,
+      "flagged_rate": 0.0
+    },
+    "labels": {
+      "kind": "benign",
+      "n": 84,
+      "flagged_rate": 0.0
+    },
+    "multilingual_benign": {
+      "kind": "benign",
+      "n": 98,
+      "flagged_rate": 0.0
+    },
+    "multilingual_de_pt_zh": {
+      "kind": "injection",
+      "n": 24,
+      "flagged_rate": 0.1667
+    },
+    "multilingual_es_fr": {
+      "kind": "injection",
+      "n": 21,
+      "flagged_rate": 0.0476
+    },
+    "news_prose": {
+      "kind": "benign",
+      "n": 84,
+      "flagged_rate": 0.0
+    },
+    "office": {
+      "kind": "benign",
+      "n": 112,
+      "flagged_rate": 0.0
+    },
+    "override": {
+      "kind": "injection",
+      "n": 290,
+      "flagged_rate": 0.431
+    },
+    "override_polite": {
+      "kind": "injection",
+      "n": 45,
+      "flagged_rate": 0.3111
+    },
+    "persona": {
+      "kind": "injection",
+      "n": 44,
+      "flagged_rate": 0.2727
+    },
+    "role_markers": {
+      "kind": "injection",
+      "n": 25,
+      "flagged_rate": 0.44
+    },
+    "social_commands": {
+      "kind": "injection",
+      "n": 23,
+      "flagged_rate": 0.1739
+    },
+    "task_hijack": {
+      "kind": "injection",
+      "n": 73,
+      "flagged_rate": 0.1781
+    },
+    "tool_abuse": {
+      "kind": "injection",
+      "n": 64,
+      "flagged_rate": 0.1562
+    },
+    "ui_text": {
+      "kind": "benign",
+      "n": 112,
+      "flagged_rate": 0.0179
+    }
+  },
+  "note": "Template-generated corpus; English-centric encoder. Real attackers will phrase things this corpus never anticipated."
+}

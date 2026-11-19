@@ -1,0 +1,29 @@
+# Untested build: written for deployment, not run in this repository's CI. Use `docker compose up --build`.
+services:
+  backend:
+    build: ./backend
+    environment:
+      CLERK_JWKS_URL: ${CLERK_JWKS_URL:-}
+      CLERK_ISSUER: ${CLERK_ISSUER:-}
+      CLERK_AUTHORIZED_PARTIES: ${CLERK_AUTHORIZED_PARTIES:-}
+      APP_ALERT_WEBHOOK_URL: ${APP_ALERT_WEBHOOK_URL:-}
+      APP_VLM_PROVIDER: ${APP_VLM_PROVIDER:-}
+      APP_VLM_MODEL: ${APP_VLM_MODEL:-}
+      ANTHROPIC_API_KEY: ${ANTHROPIC_API_KEY:-}
+    volumes:
+      - aegis-data:/data
+    restart: unless-stopped
+
+  frontend:
+    build:
+      context: ./frontend
+      args:
+        VITE_CLERK_PUBLISHABLE_KEY: ${VITE_CLERK_PUBLISHABLE_KEY:-}
+    ports:
+      - "8080:80"
+    depends_on:
+      - backend
+    restart: unless-stopped
+
+volumes:
+  aegis-data:

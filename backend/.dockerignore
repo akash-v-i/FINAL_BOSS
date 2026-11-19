@@ -1,0 +1,6 @@
+.venv
+__pycache__
+runtime*
+dataset
+.pytest_cache
+.env
