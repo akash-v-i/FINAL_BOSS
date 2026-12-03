@@ -39,6 +39,8 @@ class Settings:
     auth_jwks_url: str | None = None
     auth_issuer: str | None = None
     auth_authorized_parties: tuple[str, ...] = ()
+    # Clerk user ids allowed into the console. Empty means nobody, once auth is on.
+    admin_user_ids: tuple[str, ...] = ()
     cors_origins: tuple[str, ...] = ("*",)
     alert_webhook_url: str | None = None
 
@@ -58,6 +60,7 @@ class Settings:
             auth_jwks_url=os.getenv("CLERK_JWKS_URL") or None,
             auth_issuer=os.getenv("CLERK_ISSUER") or None,
             auth_authorized_parties=tuple(p.strip() for p in os.getenv("CLERK_AUTHORIZED_PARTIES", "").split(",") if p.strip()),
+            admin_user_ids=tuple(i.strip() for i in os.getenv("APP_ADMIN_USER_IDS", "").split(",") if i.strip()),
             alert_webhook_url=os.getenv("APP_ALERT_WEBHOOK_URL") or None,
             cors_origins=tuple(o.strip() for o in os.getenv("APP_CORS_ORIGINS", "*").split(",") if o.strip()) or ("*",),
         )

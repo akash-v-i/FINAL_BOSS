@@ -77,14 +77,18 @@ export function PriorityGraph({ policy }: { policy: PolicyView }) {
     return { placed, tiers, radius }
   }, [policy])
   const maxWeight = Math.max(...placed.map((f) => f.weight), 0.01)
+  // Only as tall as the outer ring and the labels, so no blank band is left around the drawing.
+  const outer = RINGS[tiers.length - 1]
+  const top = Math.min(CY - outer, ...placed.map((f) => (f.y > CY + 4 ? f.y - 14 : f.y - 46))) - 4
+  const bottom = Math.max(CY + outer, ...placed.map((f) => (f.y > CY + 4 ? f.y + 56 : f.y + 14))) + 4
 
   return (
     <figure className="space-y-4">
       <svg
-        viewBox={`0 0 ${W} ${H}`}
+        viewBox={`0 ${top} ${W} ${bottom - top}`}
         role="img"
         aria-label="Graph of the five detectors around the decision. Detectors with higher priority sit closer to it."
-        className="mx-auto h-auto w-full max-w-[760px]"
+        className="mx-auto h-auto w-full max-w-[640px]"
       >
         {tiers.map((tier) => (
           <circle

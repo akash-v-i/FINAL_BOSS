@@ -19,6 +19,8 @@ import {
   fetchAnalytics,
   verifyLedger,
   sendFeedback,
+  fetchIncidents,
+  fetchMe,
 } from './client'
 import { IN_FLIGHT_STATUSES, type FeedbackEntry, type FeedbackVerdict, type JobView } from '../types'
 
@@ -182,4 +184,13 @@ export function useWhatIf(jobId: string | null, enabled: boolean) {
     enabled: jobId !== null && enabled,
     staleTime: Infinity,
   })
+}
+
+/** Who the API thinks is calling, and whether they may open the console. */
+export function useMe(enabled = true) {
+  return useQuery({ queryKey: ['me'], queryFn: fetchMe, enabled, retry: 1, staleTime: 60_000 })
+}
+
+export function useIncidents() {
+  return useQuery({ queryKey: ['chat-incidents'], queryFn: fetchIncidents, refetchInterval: 10_000 })
 }

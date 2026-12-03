@@ -4,6 +4,8 @@ import { ClerkProvider, RedirectToSignIn, Show, SignInButton, UserButton, useAut
 import { shadcn } from '@clerk/ui/themes'
 import { Button } from '@/components/ui/button'
 import { setTokenGetter } from '@/api/client'
+import { useMe } from '@/api/hooks'
+import { CopyButton } from '@/components/copy-button'
 
 /**
  * Sign-in is on when a Clerk publishable key is present. Without one the app
@@ -33,8 +35,8 @@ export function AuthRoot() {
       afterSignOutUrl="/"
       signInUrl="/sign-in"
       signUpUrl="/sign-up"
-      signInFallbackRedirectUrl="/dashboard"
-      signUpFallbackRedirectUrl="/dashboard"
+      signInFallbackRedirectUrl="/chat"
+      signUpFallbackRedirectUrl="/chat"
       routerPush={(to: string) => navigate(to)}
       routerReplace={(to: string) => navigate(to, { replace: true })}
       appearance={{ theme: shadcn }}
@@ -77,11 +79,41 @@ export function UserMenu() {
   )
 }
 
-/** The home page's primary action: console if signed in, sign-in otherwise. */
-export function ConsoleLink({ children, size }: { children: ReactNode; size?: 'sm' | 'default' }) {
+/**
+ * Lets only administrators into the console. The server enforces this on every
+ * request; this guard only explains the refusal instead of showing empty pages.
+ */
+export function RequireAdmin({ children }: { children: ReactNode }) {
+  const { data: me, isPending } = useMe(authEnabled)
+  if (!authEnabled) return <>{children}</>
+  if (isPending) {
+    return (
+      <div className="grid min-h-svh place-items-center text-sm text-muted-foreground" role="status">
+        Checking your access.
+      </div>
+    )
+  }
+  // If the check itself failed, the console layout reports the unreachable API.
+  if (!me || me.is_admin) return <>{children}</>
   return (
-    <Button size={size} asChild>
-      <Link to="/dashboard">{children}</Link>
-    </Button>
+    <main className="grid min-h-svh place-items-center bg-background px-4">
+      <div className="w-full max-w-md space-y-4 rounded-xl border bg-card p-6">
+        <h1 className="text-lg font-semibold tracking-tight">The console is for administrators</h1>
+        <p className="text-sm text-muted-foreground">
+          Your account can use the chat. To open the console, add your user ID to APP_ADMIN_USER_IDS on the server and
+          restart it.
+        </p>
+        <p className="flex items-center justify-between gap-2 rounded-md border bg-muted px-3 py-2 font-mono text-xs break-all">
+          {me.user_id}
+          {me.user_id ? <CopyButton value={me.user_id} label="user ID" /> : null}
+        </p>
+        <div className="flex items-center gap-3">
+          <Button asChild>
+            <Link to="/chat">Back to chat</Link>
+          </Button>
+          <UserMenu />
+        </div>
+      </div>
+    </main>
   )
 }

@@ -26,8 +26,8 @@ def _token(private_key, **overrides) -> str:
     return jwt.encode(claims, private_key, algorithm="RS256")
 
 
-def _client(tmp_path: Path, keys, **verifier_args) -> TestClient:
-    app = create_app(settings=Settings(data_dir=tmp_path, enable_ocr=False, cnn_model_path=tmp_path / "absent.pt"))
+def _client(tmp_path: Path, keys, admins=("user_123",), **verifier_args) -> TestClient:
+    app = create_app(settings=Settings(data_dir=tmp_path, enable_ocr=False, cnn_model_path=tmp_path / "absent.pt", admin_user_ids=admins))
     app.state.auth_verifier = StaticKeyVerifier(keys[0].public_key(), issuer=ISSUER, **verifier_args)
     return TestClient(app)
 

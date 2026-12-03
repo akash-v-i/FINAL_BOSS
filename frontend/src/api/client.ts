@@ -1,4 +1,4 @@
-import type { Analytics, FeedbackEntry, FeedbackVerdict, GatewayDemoResponse, LedgerVerification, JobList, JobView, RiskAssessment, SanitizeResponse, TextScanResponse, VlmStatus } from '../types'
+import type { ChatIncident, ChatResponse, Me, Analytics, FeedbackEntry, FeedbackVerdict, GatewayDemoResponse, LedgerVerification, JobList, JobView, RiskAssessment, SanitizeResponse, TextScanResponse, VlmStatus } from '../types'
 
 type TokenGetter = () => Promise<string | null>
 let getToken: TokenGetter | null = null
@@ -162,4 +162,20 @@ export async function sendFeedback(jobId: string, verdict: FeedbackVerdict, note
     body: JSON.stringify({ verdict, note }),
   })
   return unwrap<FeedbackEntry>(response)
+}
+
+export async function fetchMe(): Promise<Me> {
+  return unwrap<Me>(await apiFetch('/api/v1/me'))
+}
+
+export async function sendChat(prompt: string, files: File[], signal?: AbortSignal): Promise<ChatResponse> {
+  const form = new FormData()
+  form.append('prompt', prompt)
+  for (const file of files) form.append('files', file)
+  return unwrap<ChatResponse>(await apiFetch('/api/v1/chat', { method: 'POST', body: form, signal }))
+}
+
+export async function fetchIncidents(): Promise<ChatIncident[]> {
+  const body = await unwrap<{ incidents: ChatIncident[] }>(await apiFetch('/api/v1/admin/incidents'))
+  return body.incidents
 }

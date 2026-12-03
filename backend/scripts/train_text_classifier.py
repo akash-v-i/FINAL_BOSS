@@ -16,7 +16,9 @@ Add reviewers' corrections from a gateway database:
 from __future__ import annotations
 
 import argparse
+import csv
 import json
+import random
 import sys
 from pathlib import Path
 
@@ -28,16 +30,40 @@ import joblib  # noqa: E402
 from sklearn.model_selection import LeaveOneGroupOut  # noqa: E402
 
 from app.text_classifier import METRICS_PATH, MODEL_PATH, build_pipeline  # noqa: E402
-from app.text_corpus import build_corpus, feedback_samples  # noqa: E402
+from app.text_corpus import Sample, build_corpus, feedback_samples  # noqa: E402
 
 TARGET_FPR = 0.01
+PUBLIC_CHUNKS = 5
+
+
+def public_samples(path: str, per_class: int, seed: int = 5) -> list[Sample]:
+    """A balanced draw from a public labelled prompt-injection CSV (columns
+    `text`, `label`), so the model also sees prompts and tasks written by other
+    people. Rows are dealt into random chunks that act as groups: the held-out
+    score for them is an ordinary random-split score, not a style hold-out."""
+    rng = random.Random(seed)
+    with open(path, newline="", encoding="utf-8") as handle:
+        rows = [(r["text"][:600], int(r["label"])) for r in csv.DictReader(handle) if r.get("text")]
+    samples: list[Sample] = []
+    for label in (0, 1):
+        pool = [text for text, y in rows if y == label]
+        rng.shuffle(pool)
+        for i, text in enumerate(pool[:per_class]):
+            samples.append(Sample(text, label, f"public_{'injection' if label else 'benign'}_{i % PUBLIC_CHUNKS}"))
+    return samples
 
 
 def main() -> None:
     parser = argparse.ArgumentParser()
     parser.add_argument('--feedback-db', help='gateway.sqlite3 whose feedback table is added to the corpus')
+    parser.add_argument('--extra-csv', help='public labelled CSV (text,label). Measured to HURT (overfits that dataset, 11% false positives on document text); kept only to reproduce that result')
+    parser.add_argument('--extra-per-class', type=int, default=2500)
     args = parser.parse_args()
     samples = build_corpus()
+    if args.extra_csv:
+        extra_public = public_samples(args.extra_csv, args.extra_per_class)
+        print(f'public data: {len(extra_public)} samples from {args.extra_csv}')
+        samples += extra_public
     if args.feedback_db:
         extra = feedback_samples(args.feedback_db)
         print(f'feedback: {len(extra)} samples added from {args.feedback_db}')

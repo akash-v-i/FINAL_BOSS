@@ -10,7 +10,9 @@ import EvaluationPage from './pages/evaluation'
 import PolicyPage from './pages/policy'
 import AnalyticsPage from './pages/analytics'
 import NotFoundPage from './pages/not-found'
-import { AuthRoot, RequireAuth } from './components/auth'
+import { AuthRoot, RequireAdmin, RequireAuth } from './components/auth'
+import ChatPage from './pages/chat'
+import IncidentsPage from './pages/incidents'
 import { SignInPage, SignUpPage } from './pages/sign-in'
 
 export const router = createBrowserRouter([
@@ -23,12 +25,18 @@ export const router = createBrowserRouter([
       {
         element: <RequireAuth />,
         children: [
+          { path: '/chat/:chatId?', element: <ChatPage /> },
           {
             path: '/dashboard',
-            element: <AppLayout />,
+            element: (
+              <RequireAdmin>
+                <AppLayout />
+              </RequireAdmin>
+            ),
             handle: { crumb: 'Console' },
             children: [
               { index: true, element: <ScanPage /> },
+              { path: 'incidents', element: <IncidentsPage />, handle: { crumb: 'Blocked messages' } },
               { path: 'history', element: <HistoryPage />, handle: { crumb: 'History' } },
               { path: 'results/:jobId', element: <ResultPage />, handle: { crumb: 'Result' } },
               { path: 'modules/:moduleId', element: <DetectorPage />, handle: { crumb: 'Detector' } },

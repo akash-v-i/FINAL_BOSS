@@ -10,7 +10,7 @@ import { cn } from '@/lib/utils'
 function Tile({ label, value, note }: { label: string; value: number | string; note?: string }) {
   return (
     <Card>
-      <CardContent className="space-y-1 pt-6">
+      <CardContent className="space-y-1">
         <p className="text-sm text-muted-foreground">{label}</p>
         <p className="text-3xl font-semibold tracking-tight tabular-nums">{value}</p>
         {note ? <p className="text-xs text-muted-foreground">{note}</p> : null}
@@ -67,7 +67,7 @@ export default function AnalyticsPage() {
               <CardDescription>The last 14 days. Each bar splits into allowed, flagged and blocked.</CardDescription>
             </CardHeader>
             <CardContent>
-              <div className="flex h-40 items-end gap-1.5" role="img" aria-label="Daily scan counts by decision">
+              <div className="flex h-32 items-end gap-1.5" role="img" aria-label="Daily scan counts by decision">
                 {data.daily.map((d) => {
                   const total = d.allow + d.flag + d.block
                   return (

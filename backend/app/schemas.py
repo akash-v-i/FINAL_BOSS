@@ -266,3 +266,43 @@ class Analytics(BaseModel):
     daily: list[dict]
     feedback: dict[str, int]
     sanitized_copies: int
+
+
+class ChatAttachment(BaseModel):
+    name: str
+    kind: str  # image | pdf | text
+    decision: Decision
+    score: float
+    reasons: list[str] = Field(default_factory=list)
+    text: str = ""  # what was recovered from the file
+    job_id: str | None = None
+
+
+class ChatResponse(BaseModel):
+    id: str
+    status: str  # allowed | warning | blocked
+    message: str
+    flagged_inputs: list[str] = Field(default_factory=list)
+    checked: list[str] = Field(default_factory=list)
+    reply: str | None = None
+
+
+class ChatIncident(BaseModel):
+    id: str
+    user_id: str
+    created_at: datetime
+    status: str
+    prompt: str
+    prompt_score: float
+    reasons: list[str]
+    attachments: list[ChatAttachment]
+
+
+class ChatIncidentList(BaseModel):
+    incidents: list[ChatIncident]
+
+
+class Me(BaseModel):
+    auth_enabled: bool
+    user_id: str | None = None
+    is_admin: bool

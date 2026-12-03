@@ -280,3 +280,39 @@ export interface Analytics {
   feedback: Record<string, number>
   sanitized_copies: number
 }
+
+export interface Me {
+  auth_enabled: boolean
+  user_id: string | null
+  is_admin: boolean
+}
+
+export interface ChatAttachment {
+  name: string
+  kind: 'image' | 'pdf' | 'text'
+  decision: Decision
+  score: number
+  reasons: string[]
+  text: string
+  job_id: string | null
+}
+
+export interface ChatResponse {
+  id: string
+  status: 'allowed' | 'warning' | 'blocked'
+  message: string
+  flagged_inputs: string[]
+  checked: string[]
+  reply: string | null
+}
+
+export interface ChatIncident {
+  id: string
+  user_id: string
+  created_at: string
+  status: 'warning' | 'blocked'
+  prompt: string
+  prompt_score: number
+  reasons: string[]
+  attachments: ChatAttachment[]
+}

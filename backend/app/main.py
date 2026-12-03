@@ -11,7 +11,7 @@ from fastapi.concurrency import run_in_threadpool
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import FileResponse, PlainTextResponse, Response
 
-from app import auth, reveal, risk_engine, text_classifier, url_fetch, vlm as vlm_module
+from app import auth, chat, reveal, risk_engine, text_classifier, url_fetch, vlm as vlm_module
 from app.patterns import scan_text
 from app.text_sanitizer import sanitize_text
 from app.config import Settings
@@ -157,6 +157,7 @@ def create_app(
     )
     app.state.repository = repository
     app.state.detectors = list(detectors) if detectors is not None else default_detectors(resolved_settings)
+    app.include_router(chat.router)
 
     @app.get("/health", response_model=HealthResponse)
     def health() -> HealthResponse:

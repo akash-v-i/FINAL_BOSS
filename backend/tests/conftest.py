@@ -7,6 +7,8 @@ from pathlib import Path
 # Importing app.main builds a default app; keep the (slow, CPU-heavy) OCR model
 # out of the test process. Set before any app module is imported.
 os.environ.setdefault("APP_ENABLE_OCR", "0")
+# The DeBERTa model takes ~40 s to load; tests that need it switch it on themselves.
+os.environ.setdefault("AEGIS_TRANSFORMER", "0")
 
 import numpy as np
 import pytest

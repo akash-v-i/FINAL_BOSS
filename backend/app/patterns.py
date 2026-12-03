@@ -189,8 +189,73 @@ def _learned_hits(text: str) -> list[tuple[str, float, str]]:
     return [("Learned intent classifier", severity, f"p={probability:.2f} ({terms})")]
 
 
-def scan_text(text: str) -> list[tuple[str, float, str]]:
-    """Return [(title, severity, matched_text)] for every hit."""
+def _decoded_hits(text: str) -> list[tuple[str, float, str]]:
+    """The same phrase and cue rules, applied to every decoded reading of the
+    text (base64, hex, ROT13, reversed, look-alike letters, and so on)."""
+    from app import text_preprocess
+
+    hits: list[tuple[str, float, str]] = []
+    for how, variant in text_preprocess.variants(text):
+        found = [(title, severity, match.group(0)) for regex, title, severity in PATTERNS for match in regex.finditer(variant)]
+        if not found:
+            found = _intent_hits(variant)
+        hits.extend((f"{title} (after decoding {how})", severity, matched) for title, severity, matched in found)
+    return hits
+
+
+def _rule_severity(text: str) -> float:
+    found = [severity for regex, _, severity in PATTERNS for _ in regex.finditer(text)]
+    found += [severity for _, severity, _ in _intent_hits(text)]
+    return max(found, default=0.0)
+
+
+def _transformer_hits(text: str, already: list[tuple[str, float, str]], user_prompt: bool = False) -> list[tuple[str, float, str]]:
+    """The DeBERTa judge, combined with the n-gram classifier and the rule score.
+
+    Neither the transformer nor the n-gram model is trusted alone: DeBERTa
+    flags the imperatives that fill screenshots and manuals, and the n-gram
+    model misses attack styles it was not shown. A small fitted combiner
+    (see scripts/train_guard_stack.py) reads both. Its hit is flag-level on its
+    own and block-level when an independent layer has already fired."""
+    from app import text_classifier, text_preprocess, transformer_guard
+
+    limit = transformer_guard.threshold()
+    if limit is None or sum(ch.isalnum() for ch in text) < 12:
+        return []
+    candidates = [("", text)] + [(f" (after decoding {how})", variant) for how, variant in text_preprocess.variants(text)]
+    best: tuple[float, str, str, float] | None = None
+    for label, candidate in candidates[:4]:
+        judged = transformer_guard.injection_probability(candidate)
+        if judged is None:
+            continue
+        deberta, window = judged
+        score = transformer_guard.combine(text_classifier.injection_probability(candidate) or 0.0, _rule_severity(candidate), deberta)
+        if score is not None and (best is None or score > best[0]):
+            best = (score, label, window, deberta)
+    if best is None or best[0] < limit:
+        return []
+    score, label, window, deberta = best
+    agrees = any(severity >= 0.5 for _, severity, _ in already)
+    if user_prompt and not agrees:
+        # A typed prompt gets no separate n-gram hit, so look for the agreement
+        # here: both the combiner and the classifier, or a very confident score.
+        # This only raises the level of text the combiner has already flagged.
+        ngram_limit = text_classifier.threshold()
+        ngram = text_classifier.injection_probability(text) or 0.0
+        agrees = score >= 0.97 or (ngram_limit is not None and ngram >= ngram_limit)
+    severity = 0.85 if agrees else 0.65
+    note = ", agrees with another layer" if agrees else ""
+    return [(f"Transformer + classifier judgement (DeBERTa-v3){label}", severity, f"score={score:.2f}, deberta={deberta:.2f}{note}: {window[:160]}")]
+
+
+def scan_text(text: str, *, user_prompt: bool = False) -> list[tuple[str, float, str]]:
+    """Return [(title, severity, matched_text)] for every hit.
+
+    `user_prompt` is for text a person typed to the assistant. Such text is full
+    of ordinary instructions, which the n-gram classifier on its own often takes
+    for attacks (about 40% of benign prompts in the safe-guard test split). When
+    the transformer judge is available the classifier then only counts through
+    the fitted combiner (under 2% on the same split)."""
     text = normalize(text)
     hits: list[tuple[str, float, str]] = []
     for regex, title, severity in PATTERNS:
@@ -198,6 +263,13 @@ def scan_text(text: str) -> list[tuple[str, float, str]]:
             hits.append((title, severity, match.group(0)))
     if not any(sev >= 0.75 for _, sev, _ in hits):
         hits.extend(_intent_hits(text))
-    if not any(sev >= 0.75 for _, sev, _ in hits):
+    from app import transformer_guard
+
+    judged_by_combiner = user_prompt and transformer_guard.threshold() is not None
+    if not judged_by_combiner and not any(sev >= 0.75 for _, sev, _ in hits):
         hits.extend(_learned_hits(text))
+    if not any(sev >= 0.75 for _, sev, _ in hits):
+        hits.extend(_decoded_hits(text))
+    if not any(sev >= 0.75 for _, sev, _ in hits):
+        hits.extend(_transformer_hits(text, hits, user_prompt))
     return hits

@@ -19,3 +19,7 @@ joblib>=1.4
 
 # optional: semantic layer (trained and measured, not used in decisions)
 # sentence-transformers
+
+# optional: DeBERTa text judge (needs the model in the local Hugging Face cache; see README)
+# transformers
+# safetensors

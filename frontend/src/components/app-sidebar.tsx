@@ -16,6 +16,8 @@ import {
   ArrowLeft,
   FileText,
   Activity,
+  MessageSquareWarning,
+  MessageSquare,
 } from 'lucide-react'
 import type { ComponentType, SVGProps } from 'react'
 import {
@@ -49,6 +51,7 @@ const MODULE_ICON: Record<string, Icon> = {
 
 const GATEWAY: { to: string; label: string; icon: Icon; end?: boolean }[] = [
   { to: '/dashboard', label: 'Scan', icon: ScanLine, end: true },
+  { to: '/dashboard/incidents', label: 'Blocked messages', icon: MessageSquareWarning },
   { to: '/dashboard/history', label: 'History', icon: History },
   { to: '/dashboard/demo', label: 'Attack demo', icon: Columns2 },
   { to: '/dashboard/analytics', label: 'Analytics', icon: Activity },
@@ -151,6 +154,14 @@ export function AppSidebar() {
                 <Download />
                 <span>Export ledger (CSV)</span>
               </a>
+            </SidebarMenuButton>
+          </SidebarMenuItem>
+          <SidebarMenuItem>
+            <SidebarMenuButton asChild>
+              <Link to="/chat">
+                <MessageSquare />
+                <span>Open chat</span>
+              </Link>
             </SidebarMenuButton>
           </SidebarMenuItem>
           <SidebarMenuItem>

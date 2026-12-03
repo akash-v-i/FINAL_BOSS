@@ -26,7 +26,11 @@ import jwt
 from fastapi import HTTPException, Request
 from jwt import PyJWKClient
 
-PUBLIC_PATHS = ("/health", "/docs", "/redoc", "/openapi.json")
+# The evaluation summary is aggregate accuracy figures, shown on the public home page.
+PUBLIC_PATHS = ("/health", "/docs", "/redoc", "/openapi.json", "/api/v1/evaluation")
+# What any signed-in user may call. Everything else under the API is for
+# administrators, so a new endpoint is private to them unless listed here.
+USER_PATHS = ("/api/v1/chat", "/api/v1/me")
 SESSION_COOKIE = "__session"
 
 
@@ -106,3 +110,6 @@ async def require_user(request: Request) -> None:
     except AuthError as exc:
         raise HTTPException(status_code=401, detail="Your session is not valid. Sign in again.", headers={"WWW-Authenticate": "Bearer"}) from exc
     request.state.user_id = claims["sub"]
+    request.state.is_admin = claims["sub"] in request.app.state.settings.admin_user_ids
+    if not request.state.is_admin and request.url.path not in USER_PATHS:
+        raise HTTPException(status_code=403, detail="This area is for administrators")

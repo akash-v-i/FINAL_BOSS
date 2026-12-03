@@ -107,6 +107,22 @@ class JobRepository:
                 )
                 """
             )
+            # Chat messages that were refused or marked suspicious. Clean
+            # messages are never stored here.
+            connection.execute(
+                """
+                CREATE TABLE IF NOT EXISTS chat_incidents (
+                    id TEXT PRIMARY KEY,
+                    user_id TEXT NOT NULL,
+                    created_at TEXT NOT NULL,
+                    status TEXT NOT NULL,
+                    prompt TEXT NOT NULL,
+                    prompt_score REAL NOT NULL,
+                    reasons TEXT NOT NULL,
+                    attachments TEXT NOT NULL
+                )
+                """
+            )
             # Lightweight forward migration: databases created before the
             # provenance link existed just gain the (nullable) column.
             columns = {row["name"] for row in connection.execute("PRAGMA table_info(analysis_jobs)")}
@@ -197,6 +213,21 @@ class JobRepository:
             if cursor.rowcount == 0:
                 raise JobNotFoundError(job_id)
             self._append_ledger(connection, job_id, "deleted", {"file": row["source_name"], "sha256": row["sha256"]})
+
+    # ---------------------------------------------------------- chat incidents
+
+    def add_chat_incident(self, *, incident_id: str, user_id: str, status: str, prompt: str, prompt_score: float, reasons: list[str], attachments: list[dict]) -> None:
+        with self._connection() as connection:
+            connection.execute(
+                "INSERT INTO chat_incidents (id, user_id, created_at, status, prompt, prompt_score, reasons, attachments) VALUES (?, ?, ?, ?, ?, ?, ?, ?)",
+                (incident_id, user_id, _utc_iso(), status, prompt, prompt_score, json.dumps(reasons), json.dumps(attachments)),
+            )
+            self._append_ledger(connection, incident_id, "chat_" + status, {"user": user_id, "files": len(attachments)})
+
+    def list_chat_incidents(self, limit: int = 100) -> list[dict]:
+        with self._connection() as connection:
+            rows = connection.execute("SELECT * FROM chat_incidents ORDER BY created_at DESC LIMIT ?", (limit,)).fetchall()
+        return [{**dict(row), "reasons": json.loads(row["reasons"]), "attachments": json.loads(row["attachments"])} for row in rows]
 
     # ---------------------------------------------------------------- feedback
 

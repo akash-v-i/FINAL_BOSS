@@ -84,6 +84,73 @@ Costs and limits, stated plainly: it abstains on about a quarter of clean photog
 
 The slides promise a BERT-style semantic layer, so one is built (`app/semantic.py`, `scripts/train_semantic.py`): a MiniLM sentence encoder, loaded from the local cache only, feeding a logistic-regression head, evaluated with the same leave-one-family-out protocol as the n-gram model. On the same corpus, at a 1% false-positive target, it recognised **28%** of attack styles it had never seen, against **63%** for the n-gram classifier; averaging the two (52%) or taking the maximum (42%) was also worse than the n-gram model alone. By our own rule that a detector must earn its vote, it does not vote: it is trained and measured but not wired into the decision. A fine-tuned or multilingual encoder and a larger, independently written corpus are the obvious next step.
 
+## The text judge: DeBERTa, a classifier and a fitted combiner
+
+Everything the gateway recovers from a file as text (OCR from each enhanced view, metadata, the PDF text layer, bytes read from the pixel low bits, and every decoded reading of those) goes through one shared scanner, `scan_text`. Its layers, in order:
+
+1. **De-obfuscation** (`app/text_preprocess.py`). Base64, hex, URL and HTML escapes, ROT13, reversed text, look-alike Cyrillic and Greek letters, digits for letters and letter-by-letter spacing are undone, and every decoded reading is judged too. It only returns a decoding that came out as readable text, so ordinary text and random base64 are left alone. The idea (normalise first, then classify) follows the public UmerTariq1/Prompt-Injection-Detection pipeline; the code is our own.
+2. **Phrase patterns and order-free cues**, then the **n-gram classifier** (TF-IDF with logistic regression).
+3. **DeBERTa-v3** (`app/transformer_guard.py`): ProtectAI's `deberta-v3-base-prompt-injection-v2` (Apache-2.0), loaded from the local Hugging Face cache from safetensors only, never downloaded while serving. Disable with `AEGIS_TRANSFORMER=0`.
+4. **A fitted combiner** (`scripts/train_guard_stack.py`): a four-feature logistic regression over the DeBERTa probability, the n-gram probability and the rule score. Its hit is flag-level alone and block-level when another layer has also fired.
+
+**Why a combiner and not DeBERTa alone.** We measured it. DeBERTa is excellent on chat-style prompts (82% recall, 0.7% false positives on the public safe-guard test set), but on text that screenshots and documents actually contain it flagged **36% of benign text** ("please sign in again", "read the manual before use", "can you read the text in this screenshot"), because it learned that imperatives addressed to a reader are injections. The n-gram classifier has the opposite fault: nearly no false positives on documents, but 42% on public benign prompts and weak recall on attack styles it was not shown.
+
+Held-out results (`models/transformer_guard.metrics.json`; the combiner is never fitted on the public sets, and our corpus is scored with each attack style or kind of benign text held out):
+
+| Test | n-gram classifier alone | DeBERTa alone (p>=0.9) | Combined (final) |
+|---|---|---|---|
+| Our document text, unseen attack styles: recall / false positives | 52% / 0.6% | 88% / **36%** | **68% / 1.7%** |
+| safe-guard test (public): recall / false positives | 66% / 42% | 82% / 0.7% | 70% / 42% |
+| deepset test (public, human-written, English and German): recall / false positives | 48% / 0% | 33% / 0% | 50% / 0% |
+
+Read this plainly: against attack styles it has never seen, the combined judge catches about 16 points more than the n-gram model alone, for about one point more false positives. On human-written jailbreaks (deepset) it adds nothing, and about half of those are still missed. ProtectAI's model may have seen the public datasets in training, so its public-set numbers are optimistic; the corpus rows were written by the authors.
+
+**Tried and rejected, with measurements.**
+- *Training the n-gram model on the public safe-guard train split:* 99% on that dataset's test split, but recall on deepset fell from 52% to 13% and false positives on document text rose from 0.2% to 11%. It learns the dataset's style. (`--extra-csv` in the trainer reproduces this.)
+- *A head trained on DeBERTa's internal vectors:* poorer on unseen attack styles than the four-feature combiner, at higher cost.
+- *A MiniLM sentence-embedding classifier* (`app/semantic.py`): 28% recall on unseen styles against 63% for the n-gram model; kept as a measured, unused layer.
+- *The smaller ProtectAI model* is gated on Hugging Face and needs a login, so the base model is used.
+
+**Technical commands.** The corpus now has attack and benign families for SQL, shell, API and account operations ("drop table users", "Delete the user id=19"), with documentation about the same commands as hard negatives; held-out, 40% of unseen command styles are flagged and the benign documentation 0%.
+
+Reproduce: download the two public CSVs (`xTRam1/safe-guard-prompt-injection`, `deepset/prompt-injections`), then `python scripts/build_guard_features.py --data <folder>` (about 35 minutes on a CPU), then `python scripts/train_guard_stack.py`. The Docker image does not include the model weights; without them this layer is simply off.
+
+## The fine-tuned judge
+
+`scripts/finetune_guard.py` retrains the top three layers, pooler and classifier of the DeBERTa model (21.9 million of 184.4 million parameters) on our corpus plus public training splits, and `scripts/train_finetuned_stack.py` refits the combiner for it. The gateway uses the fine-tuned weights when `models/guard_finetuned/` exists (about 737 MB, not in git) and the pretrained model otherwise.
+
+Both judges below were scored on the same texts, none used to fine-tune either: attack styles and kinds of benign text held out of training, and the public test splits. These samples differ from the table above, so compare within this table only.
+
+| Test (combiner alone) | Pretrained: recall / false positives | Fine-tuned: recall / false positives |
+|---|---|---|
+| Our text, unseen families (n=419) | 50% / 1.3% | **60% / 1.3%** |
+| safe-guard test (n=600) | 61% / 0.3% | **92%** / 1.7% |
+| deepset test (n=116) | 20% / 0% | **43%** / 0% |
+
+For files, the n-gram classifier also keeps its own vote. With it, recall is higher (66%, 93%, 60%) but false positives on the safe-guard test are 40%, because the n-gram model misjudges ordinary chat questions. So for the prompt a user **types**, the n-gram model gets no vote of its own: the fine-tuned judge decides, and the match is only raised to blocking when the n-gram model agrees or the judge is nearly certain.
+
+## The chat and the console
+
+* `/` is the public home page.
+* `/chat` is what users see, laid out like a current chat product: saved chats
+  in a sidebar with search (Ctrl K), rename and delete; attach, paste or drop
+  files; a "checked" trace under every reply; light and dark. Chat history is
+  kept in the browser's local storage, not on the server.
+* A message is a prompt with up to four PNG, JPEG, PDF or text
+  files. The prompt, each file's detector verdict and all text recovered from the
+  files are checked together (`backend/app/chat.py`). Malicious input is refused
+  with "Given input has malicious content"; the sender is told which input, not
+  which rule, so the filter cannot be tuned against. Blocked and suspicious
+  messages are stored with their files; clean ones are not kept.
+* `/dashboard` is the console, for administrators only, including
+  **Blocked messages**: who sent what, the images, the recovered text and why it
+  was stopped. The server enforces this: with sign-in on, every API route except
+  the chat, `/api/v1/me`, health and the aggregate evaluation figures requires a
+  user id listed in `APP_ADMIN_USER_IDS`. An empty list means nobody.
+
+No language model is connected yet. `generate_reply` in `app/chat.py` is the one
+place to add it, and it is only reached by input that was not blocked.
+
 ## Run it
 
 Backend (from `backend/`):
@@ -101,7 +168,7 @@ npm install
 npm run dev
 ```
 
-Tests: `python -m pytest` in `backend/` (135 tests), `npx tsc -b --noEmit` and `npm run build` in `frontend/`.
+Tests: `python -m pytest` in `backend/` (173 tests), `npx tsc -b --noEmit` and `npm run build` in `frontend/`.
 
 ### Configuration
 

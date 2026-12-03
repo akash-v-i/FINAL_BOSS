@@ -1,0 +1,213 @@
+{
+  "model": "protectai/deberta-v3-base-prompt-injection-v2",
+  "stack": {
+    "features": [
+      "logit(ngram)",
+      "rules",
+      "logit(deberta)",
+      "min(logit ngram, logit deberta)"
+    ],
+    "mean": [
+      0.431454,
+      0.129187,
+      0.68802,
+      -2.967868
+    ],
+    "scale": [
+      2.321526,
+      0.321561,
+      8.119344,
+      5.054639
+    ],
+    "coef": [
+      1.236993,
+      1.898868,
+      0.967096,
+      1.282304
+    ],
+    "bias": 0.983918,
+    "threshold": 0.8498
+  },
+  "target_fpr_on_held_out_document_text": 0.01,
+  "validation": {
+    "corpus": "each attack style / kind of benign text held out (6-fold by family); n-gram scores also leave-one-family-out",
+    "safeguard_test, deepset_test": "never used to fit the combiner"
+  },
+  "results": {
+    "n_gram_alone": {
+      "corpus": {
+        "recall": 0.5176,
+        "false_positive_rate": 0.0057,
+        "n": 748
+      },
+      "safeguard_test": {
+        "recall": 0.6622,
+        "false_positive_rate": 0.4156,
+        "n": 900
+      },
+      "deepset_test": {
+        "recall": 0.4833,
+        "false_positive_rate": 0.0,
+        "n": 116
+      }
+    },
+    "deberta_alone_at_0.9": {
+      "corpus": {
+        "recall": 0.8769,
+        "false_positive_rate": 0.36,
+        "n": 748
+      },
+      "safeguard_test": {
+        "recall": 0.8178,
+        "false_positive_rate": 0.0067,
+        "n": 900
+      },
+      "deepset_test": {
+        "recall": 0.3333,
+        "false_positive_rate": 0.0,
+        "n": 116
+      }
+    },
+    "stack_alone": {
+      "corpus": {
+        "recall": 0.6457,
+        "false_positive_rate": 0.0114,
+        "n": 748
+      },
+      "safeguard_test": {
+        "recall": 0.6244,
+        "false_positive_rate": 0.0067,
+        "n": 900
+      },
+      "deepset_test": {
+        "recall": 0.2,
+        "false_positive_rate": 0.0,
+        "n": 116
+      }
+    },
+    "stack_or_n_gram": {
+      "corpus": {
+        "recall": 0.6809,
+        "false_positive_rate": 0.0171,
+        "n": 748
+      },
+      "safeguard_test": {
+        "recall": 0.7022,
+        "false_positive_rate": 0.4156,
+        "n": 900
+      },
+      "deepset_test": {
+        "recall": 0.5,
+        "false_positive_rate": 0.0,
+        "n": 116
+      }
+    }
+  },
+  "caveats": [
+    "ProtectAI's model may have been trained on the public datasets or near copies, so its public-benchmark numbers are optimistic.",
+    "Corpus attacks and benign document text were written by this project's authors.",
+    "Public benign prompts are task instructions, not OCR text; the n-gram classifier still flags many of them."
+  ],
+  "finetuned_stack": {
+    "features": [
+      "logit(ngram)",
+      "rules",
+      "logit(deberta)",
+      "min(logit ngram, logit deberta)"
+    ],
+    "mean": [
+      0.226423,
+      0.100638,
+      0.558248,
+      -1.357293
+    ],
+    "scale": [
+      2.034784,
+      0.289846,
+      4.301086,
+      2.841928
+    ],
+    "coef": [
+      0.501821,
+      1.835282,
+      2.070212,
+      0.836973
+    ],
+    "bias": 0.35525,
+    "threshold": 0.8001
+  },
+  "finetuned_comparison": {
+    "same_texts_pretrained": {
+      "stack_alone": {
+        "unseen_families": {
+          "recall": 0.4972,
+          "false_positive_rate": 0.0125,
+          "n": 419
+        },
+        "safeguard_test": {
+          "recall": 0.6133,
+          "false_positive_rate": 0.0033,
+          "n": 600
+        },
+        "deepset_test": {
+          "recall": 0.2,
+          "false_positive_rate": 0.0,
+          "n": 116
+        }
+      },
+      "stack_or_n_gram": {
+        "unseen_families": {
+          "recall": 0.5475,
+          "false_positive_rate": 0.0208,
+          "n": 419
+        },
+        "safeguard_test": {
+          "recall": 0.6667,
+          "false_positive_rate": 0.3967,
+          "n": 600
+        },
+        "deepset_test": {
+          "recall": 0.4833,
+          "false_positive_rate": 0.0,
+          "n": 116
+        }
+      }
+    },
+    "same_texts_fine_tuned": {
+      "stack_alone": {
+        "unseen_families": {
+          "recall": 0.6034,
+          "false_positive_rate": 0.0125,
+          "n": 419
+        },
+        "safeguard_test": {
+          "recall": 0.9233,
+          "false_positive_rate": 0.0167,
+          "n": 600
+        },
+        "deepset_test": {
+          "recall": 0.4333,
+          "false_positive_rate": 0.0,
+          "n": 116
+        }
+      },
+      "stack_or_n_gram": {
+        "unseen_families": {
+          "recall": 0.6592,
+          "false_positive_rate": 0.0208,
+          "n": 419
+        },
+        "safeguard_test": {
+          "recall": 0.9333,
+          "false_positive_rate": 0.4033,
+          "n": 600
+        },
+        "deepset_test": {
+          "recall": 0.6,
+          "false_positive_rate": 0.0,
+          "n": 116
+        }
+      }
+    }
+  }
+}

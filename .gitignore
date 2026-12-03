@@ -28,3 +28,7 @@ dist/
 .codex/
 .agents/
 .impeccable/review*.png
+
+# fine-tuned guard weights (~740 MB), built by scripts/finetune_guard.py
+backend/models/guard_finetuned/
+runtime/

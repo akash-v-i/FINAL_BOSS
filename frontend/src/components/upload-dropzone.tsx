@@ -51,7 +51,7 @@ export function UploadDropzone({
         onDragLeave={() => setDragging(false)}
         onDrop={onDrop}
         className={cn(
-          'flex w-full flex-col items-center justify-center gap-3 rounded-lg border border-dashed px-6 py-14 text-center',
+          'flex w-full flex-col items-center justify-center gap-3 rounded-lg border border-dashed px-6 py-9 text-center',
           'transition-colors hover:bg-muted/50 disabled:pointer-events-none disabled:opacity-50',
           dragging && 'border-foreground/60 bg-muted',
           className,
