@@ -1,0 +1,4 @@
+# keep these byte for byte (a PDF without NUL bytes looks like text to git)
+*.pdf binary
+*.png binary
+*.jpg binary
