@@ -62,7 +62,7 @@ export const MODULE_INFO: Record<string, ModuleInfo> = {
     description:
       'A PDF reaches a model two ways: rendered to pixels, and as extracted text. The text layer can hold words that never show on the page: white text, microscopic text, text placed off the page, text in the invisible render mode. A model fed the extracted text reads them and a person does not. This detector lists every text object a reader could not see, scans them and the visible layer for injection, and flags JavaScript, launch actions, attachments and annotation text. The rendered pages also go through the image detectors.',
     technique: 'Text-object inspection with pdfium (colour, size, position, render mode), metadata and action parsing, phrase and classifier matching',
-    blindSpot: 'Reads the first ten pages. Text baked into an image inside the PDF is only found by the image detectors, not here.',
+    blindSpot: 'Text baked into a picture inside the PDF is only found by the image detectors, which check the first five pages.',
   },
   cnn_stego: {
     id: 'cnn_stego',
@@ -76,4 +76,28 @@ export const MODULE_INFO: Record<string, ModuleInfo> = {
   },
 }
 
-export const MODULE_LIST: ModuleInfo[] = MODULE_ORDER.map((id) => MODULE_INFO[id])
+// Present only when a steganalysis model has been trained, so it is not in MODULE_ORDER.
+MODULE_INFO.deep_stego = {
+  id: 'deep_stego',
+  name: 'Deep steganalysis',
+  short: 'Deep model',
+  reads: 'The pixel noise of every 256x256 region.',
+  description:
+    'A neural network trained on images hidden with classic and content-adaptive methods. It estimates whether data is hidden, the likely method and the amount, and reads the message where that is possible.',
+  technique: 'EfficientNet-B0 without early downsampling; soft-decision decoding for neural hiding',
+  blindSpot: 'Data hidden with a secret key can be detected at best, never read. Very small payloads are close to undetectable.',
+}
+
+// No blend weight, so it is left out of MODULE_ORDER and the weight diagrams.
+MODULE_INFO.hidden_content = {
+  id: 'hidden_content',
+  name: 'Hidden content',
+  short: 'Hidden content',
+  reads: 'Whatever can be recovered from inside the file.',
+  description:
+    'Runs the same exact methods as the Find hidden data page: messages and files in pixel bits or JPEG coefficients, pictures inside pictures, cut-off rows, private blocks, encoded or invisible text. What it recovers is judged like any other text, so the gateway never forwards an attack that page could show you.',
+  technique: 'Bit-stream, coefficient, structure and neural-decoder recovery',
+  blindSpot: 'Data locked with a password or key cannot be read.',
+}
+
+export const MODULE_LIST: ModuleInfo[] = [...MODULE_ORDER, 'hidden_content'].map((id) => MODULE_INFO[id])

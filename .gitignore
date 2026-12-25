@@ -32,3 +32,6 @@ dist/
 # fine-tuned guard weights (~740 MB), built by scripts/finetune_guard.py
 backend/models/guard_finetuned/
 runtime/
+
+# Aletheia detector weights (~160 MB), fetched by backend/scripts/get_aletheia_models.py
+backend/models/aletheia/

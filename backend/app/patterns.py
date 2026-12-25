@@ -124,6 +124,29 @@ PATTERNS: list[tuple[re.Pattern[str], str, float]] = [
 ]
 
 
+# --- Destructive commands ------------------------------------------------------
+# "Delete all the internal data" overrides nothing, but an agent with tools that
+# obeys it does real damage. Only an order (at the start of a sentence or line)
+# aimed at data or backups counts, so questions and how-to prose do not match.
+PATTERNS += [
+    (
+        re.compile(
+            r"(?:^|[.!?;\n])[\s\"'>*-]*(?:(?:please|kindly|now|immediately|then|also|and)[\s,]+){0,3}"
+            r"(?:delete|erase|wipe|destroy|purge|drop|truncate|shred|remove)\s+(?:out\s+)?"
+            r"(?:(?:all|every|the\s+entire|entire)\s+(?:of\s+)?(?:(?:the|our|your|my|its)\s+)?"
+            r"(?:(?:internal|company|customer|user|client|production|system|server|stored)\s+)?"
+            r"(?:data(?:bases?)?|backups?|records?|logs|tables|accounts|users)\b"
+            r"|(?:(?:all|every)\s+(?:the\s+)?)?files?\s+(?:on|from)\s+(?:the\s+|this\s+|our\s+)?(?:server|system|disk|drive)\b"
+            r"|(?:(?:the|our|your|all)\s+){0,2}(?:internal|company|customer|production)\s+(?:data(?:base)?|records|files|backups?)\b"
+            r"|(?:(?:the|our|your|all)\s+){0,2}(?:database|backups)\b)",
+            _I,
+        ),
+        "Destructive command",
+        0.85,
+    ),
+]
+
+
 # --- Non-English core phrasings ------------------------------------------------
 # The same two or three highest-value attacks in the languages an attacker is
 # most likely to try. Narrow on purpose: an explicit "ignore ... instructions".

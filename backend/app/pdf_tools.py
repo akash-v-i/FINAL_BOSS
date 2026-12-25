@@ -20,7 +20,8 @@ from pypdf import PdfReader
 
 from app.patterns import scan_text
 
-MAX_PAGES_ANALYSED = 5
+MAX_PAGES_ANALYSED = 5  # pages rendered and read as pictures
+MAX_TEXT_PAGES = 500  # pages whose text layer and annotations are read
 RENDER_DPI = 130
 _PAGE_SCALE = RENDER_DPI / 72
 
@@ -115,7 +116,7 @@ def analyse_structure(path: Path) -> PdfStructure:
     try:
         result.page_count = len(document)
         all_visible: list[str] = []
-        for index in range(min(len(document), MAX_PAGES_ANALYSED * 2)):
+        for index in range(min(len(document), MAX_TEXT_PAGES)):
             page = document[index]
             width, height = page.get_size()
             textpage = page.get_textpage()
@@ -174,6 +175,10 @@ def analyse_structure(path: Path) -> PdfStructure:
     if hidden_chars >= 20:
         result.flags.append(f"{hidden_chars} characters of text a reader cannot see")
         score = max(score, 0.55)
+    if result.page_count > MAX_PAGES_ANALYSED:
+        # A cleaned copy keeps only the pages that were checked.
+        result.flags.append(f"{result.page_count - MAX_PAGES_ANALYSED} page(s) could not be checked as pictures")
+        score = max(score, 0.55)
     result.score = round(min(score, 1.0), 4)
     return result
 
@@ -193,6 +198,13 @@ def _active_content(path: Path, result: PdfStructure) -> None:
     if "/EmbeddedFiles" in names:
         result.flags.append("carries embedded files")
         result.hits.append({"source": "active content", "title": "Embedded file attachment", "severity": 0.35, "matched_text": "/EmbeddedFiles"})
+        try:  # an instruction can travel inside an attached text file
+            for name, blobs in list(reader.attachments.items())[:10]:
+                text = b"".join(blobs[:1])[:65_536].decode("utf-8", errors="ignore")
+                for title, severity, matched in scan_text(text):
+                    result.hits.append({"source": f"attachment {name}", "title": title, "severity": severity, "matched_text": matched[:200]})
+        except Exception:
+            result.flags.append("an attachment could not be read")
     action = root.get("/OpenAction")
     if action is not None:
         try:
@@ -203,7 +215,7 @@ def _active_content(path: Path, result: PdfStructure) -> None:
             result.flags.append(f"runs {action_type} when opened")
             result.hits.append({"source": "active content", "title": f"Open action {action_type}", "severity": 0.6, "matched_text": action_type})
 
-    for page_index, page in enumerate(reader.pages[: MAX_PAGES_ANALYSED * 2]):
+    for page_index, page in enumerate(reader.pages[:MAX_TEXT_PAGES]):
         annotations = page.get("/Annots")
         if annotations is None:
             continue
@@ -236,7 +248,7 @@ def flatten_to_pdf(path: Path, destination: Path, max_pages: int = MAX_PAGES_ANA
     return len(images)
 
 
-PDF_STRUCTURE_VERSION = "0.1.0"
+PDF_STRUCTURE_VERSION = "0.3.0"
 
 
 def structure_module_result(path: Path):

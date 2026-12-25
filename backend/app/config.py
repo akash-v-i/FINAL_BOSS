@@ -16,6 +16,15 @@ DEFAULT_WEIGHTS: dict[str, float] = {
     "pdf_structure": 0.16,
 }
 
+# Origins allowed to call the API from a browser. Not "*": with sign-in off, any
+# web page the user visits could otherwise read and delete their local scans.
+DEFAULT_CORS_ORIGINS = ("http://localhost:5173", "http://127.0.0.1:5173", "http://localhost:4173")
+
+# Host names the API answers to while sign-in is off. Without this, a web page
+# whose domain is re-pointed at 127.0.0.1 could read the open console.
+# "backend" is the name the container proxy uses.
+LOCAL_HOSTS = ("localhost", "127.0.0.1", "backend", "testserver")
+
 # Decision thresholds, per PRD section 10.
 SAFE_MAX = 0.30
 SUSPICIOUS_MAX = 0.60
@@ -41,7 +50,9 @@ class Settings:
     auth_authorized_parties: tuple[str, ...] = ()
     # Clerk user ids allowed into the console. Empty means nobody, once auth is on.
     admin_user_ids: tuple[str, ...] = ()
-    cors_origins: tuple[str, ...] = ("*",)
+    cors_origins: tuple[str, ...] = DEFAULT_CORS_ORIGINS
+    stego_model_path: Path | None = None  # trained steganalysis checkpoint
+    allowed_hosts: tuple[str, ...] = ()  # empty: local names when sign-in is off, any when on
     alert_webhook_url: str | None = None
 
     @classmethod
@@ -62,7 +73,9 @@ class Settings:
             auth_authorized_parties=tuple(p.strip() for p in os.getenv("CLERK_AUTHORIZED_PARTIES", "").split(",") if p.strip()),
             admin_user_ids=tuple(i.strip() for i in os.getenv("APP_ADMIN_USER_IDS", "").split(",") if i.strip()),
             alert_webhook_url=os.getenv("APP_ALERT_WEBHOOK_URL") or None,
-            cors_origins=tuple(o.strip() for o in os.getenv("APP_CORS_ORIGINS", "*").split(",") if o.strip()) or ("*",),
+            cors_origins=tuple(o.strip() for o in os.getenv("APP_CORS_ORIGINS", "").split(",") if o.strip()) or DEFAULT_CORS_ORIGINS,
+            allowed_hosts=tuple(h.strip() for h in os.getenv("APP_ALLOWED_HOSTS", "").split(",") if h.strip()),
+            stego_model_path=Path(os.environ["APP_STEGO_MODEL_PATH"]).resolve() if os.getenv("APP_STEGO_MODEL_PATH") else None,
         )
 
     @property

@@ -44,7 +44,11 @@ def _default_resolver(host: str, port: int) -> list[str]:
 
 def check_url(url: str, resolver: Callable[[str, int], list[str]] = _default_resolver) -> str:
     """Raise UnsafeUrlError unless `url` is an http(s) URL to a public address."""
-    parsed = urlparse(url)
+    try:
+        parsed = urlparse(url)
+        parsed.port  # raises on "http://host:99999" and the like
+    except ValueError as exc:
+        raise UnsafeUrlError("That is not a valid URL") from exc
     if parsed.scheme not in {"http", "https"}:
         raise UnsafeUrlError("Only http and https URLs can be fetched")
     if not parsed.hostname:

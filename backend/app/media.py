@@ -73,6 +73,8 @@ def inspect_image(
                 image.verify()
             with Image.open(path) as image:
                 width, height = image.size
+                if getattr(image, "n_frames", 1) > 1:
+                    raise MediaDecodeError("Animated images are not accepted: only one frame could be checked")
         except Image.DecompressionBombError as exc:
             raise ImageTooLargeError(
                 f"Image exceeds the {max_pixels}-pixel analysis limit"

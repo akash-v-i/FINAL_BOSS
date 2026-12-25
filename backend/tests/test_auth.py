@@ -73,3 +73,12 @@ def test_token_for_another_origin_is_rejected(tmp_path: Path, keys):
     assert client.get("/api/v1/analyses", headers={"Authorization": f"Bearer {token}"}).status_code == 401
     good = _token(keys[0], azp="https://aegis.example")
     assert client.get("/api/v1/analyses", headers={"Authorization": f"Bearer {good}"}).status_code == 200
+
+
+def test_any_signed_in_user_may_extract_their_own_file_but_not_read_stored_scans(tmp_path: Path, keys):
+    client = _client(tmp_path, keys, admins=("someone_else",))
+    headers = {"Authorization": f"Bearer {_token(keys[0])}"}
+    upload = {"file": ("a.txt", b"not a picture")}
+    assert client.post("/api/v1/extract", files=upload).status_code == 401
+    assert client.post("/api/v1/extract", files=upload, headers=headers).status_code == 415  # allowed in, then refused by type
+    assert client.get("/api/v1/analyses/any-id/extract", headers=headers).status_code == 403

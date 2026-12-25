@@ -20,7 +20,7 @@ from app.detectors import AnalysisContext
 from app.detectors.payload_extraction import extract_lsb_payload
 from app.schemas import ModuleResult, ModuleStatus
 
-VERSION = "0.6.0"
+VERSION = "0.8.0"
 
 # Below this many pixels per channel, both tests run on too few samples to
 # mean anything. Found via manual testing: a 4x4 image (16 pixels, 4 RS
@@ -46,6 +46,7 @@ WS_MIN_SMOOTH_FRACTION = 0.1
 
 # Above this share of constant-colour blocks the image is graphics, not a photograph.
 FLAT_PAGE_FRACTION = 0.6
+SMOOTH_FRACTION = 0.9  # a noiseless, computer-made gradient
 
 # RS needs this many usable groups before its divergence is worth trusting.
 MIN_INFORMATIVE_GROUPS = 1500
@@ -131,6 +132,18 @@ def flat_fraction(rgb: np.ndarray) -> float:
         return 0.0
     blocks = gray[:h8, :w8].reshape(h8 // 8, 8, w8 // 8, 8)
     return float((blocks.std(axis=(1, 3)) < 0.25).mean())
+
+
+def smooth_fraction(rgb: np.ndarray) -> float:
+    """Share of pixels that continue their neighbours' trend almost exactly, as
+    in a computer-made gradient. Camera noise breaks this in a photograph, and
+    so does data written into the low bits."""
+    values = rgb.astype(np.int16)
+    if values.shape[0] < 3 or values.shape[1] < 3:
+        return 0.0
+    across = np.abs(np.diff(values, n=2, axis=1))[1:-1] <= 1
+    down = np.abs(np.diff(values, n=2, axis=0))[:, 1:-1] <= 1
+    return float((across & down).mean())
 
 
 def chi_square_score(channel: np.ndarray) -> dict:
@@ -273,7 +286,8 @@ class StatisticalStegoDetector:
         # measured false positives on clean rendered pages. Abstain there;
         # the payload check above still runs on every image.
         flat = flat_fraction(rgb)
-        if flat >= FLAT_PAGE_FRACTION:
+        smooth = smooth_fraction(rgb)
+        if flat >= FLAT_PAGE_FRACTION or smooth >= SMOOTH_FRACTION:
             return ModuleResult(
                 module=self.name,
                 status=ModuleStatus.COMPLETED,
@@ -286,8 +300,12 @@ class StatisticalStegoDetector:
                     "rs_component": 0.0,
                     "flat_fraction": round(flat, 3),
                     "interpretation": (
-                        f"{flat:.0%} of this image is flat colour, like a document or screenshot. The chi-square and "
-                        "RS tests assume photographic noise and were skipped; only the readable-payload check applies."
+                        (
+                            f"{flat:.0%} of this image is flat colour, like a document or screenshot. "
+                            if flat >= FLAT_PAGE_FRACTION
+                            else "This is a noiseless, computer-made gradient. "
+                        )
+                        + "The chi-square and RS tests assume photographic noise and were skipped; only the readable-payload check applies."
                     ),
                 },
             )

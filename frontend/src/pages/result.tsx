@@ -396,6 +396,11 @@ export default function ResultPage() {
               </Button>
             ) : null}
             <Button variant="outline" size="sm" asChild>
+              <Link to={`/hidden?scan=${job.id}`}>
+                <ScanSearch /> Find hidden data
+              </Link>
+            </Button>
+            <Button variant="outline" size="sm" asChild>
               <a href={reportUrl(job.id)} download={`${shortId(job.id)}-report.json`}>
                 <FileJson /> Report
               </a>

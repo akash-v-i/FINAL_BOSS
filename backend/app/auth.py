@@ -30,7 +30,7 @@ from jwt import PyJWKClient
 PUBLIC_PATHS = ("/health", "/docs", "/redoc", "/openapi.json", "/api/v1/evaluation")
 # What any signed-in user may call. Everything else under the API is for
 # administrators, so a new endpoint is private to them unless listed here.
-USER_PATHS = ("/api/v1/chat", "/api/v1/me")
+USER_PATHS = ("/api/v1/chat", "/api/v1/me", "/api/v1/extract")
 SESSION_COOKIE = "__session"
 
 

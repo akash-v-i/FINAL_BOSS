@@ -63,7 +63,7 @@ export default function PolicyPage() {
                         <DetectorStateBadge state={state} />
                       </TableCell>
                       <TableCell className="text-right font-mono tabular-nums">
-                        {(p.weights[m.id] ?? 0).toFixed(2)}
+                        {p.weights[m.id] === undefined ? 'overrides only' : p.weights[m.id].toFixed(2)}
                       </TableCell>
                     </TableRow>
                   )

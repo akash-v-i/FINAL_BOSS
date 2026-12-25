@@ -19,13 +19,16 @@ No model is connected yet; `generate_reply` is the single place to add one.
 from __future__ import annotations
 
 import shutil
+from collections import deque
 from pathlib import Path
+from time import monotonic
 from typing import Annotated
 from uuid import uuid4
 
 from fastapi import APIRouter, File, Form, HTTPException, Request, UploadFile
 from fastapi.concurrency import run_in_threadpool
 
+from app.gateway import sanitize_and_rescan
 from app.ingestion import InvalidMediaError, UploadTooLargeError, save_upload
 from app.logging_config import get_logger
 from app.orchestrator import process_job
@@ -41,6 +44,7 @@ MAX_TEXT_FILE_BYTES = 200_000
 TEXT_SUFFIXES = {".txt", ".md", ".csv", ".json", ".log"}
 BLOCK_AT = 0.75
 WARN_AT = 0.5
+RATE_LIMIT = 30  # messages per user per minute; each can cost many seconds of CPU
 
 BLOCKED_MESSAGE = "Given input has malicious content. It was not sent to the assistant."
 WARNING_MESSAGE = "This input looks suspicious. It was checked and recorded for review."
@@ -62,10 +66,15 @@ def extracted_text(result) -> str:
             pieces += [findings.get("ocr_text_normal", ""), findings.get("ocr_text_contrast_boosted", "")]
         elif module.module == "metadata":
             metadata = findings.get("metadata", {})
-            for group in ("exif", "png_text_chunks"):
+            for group in ("exif", "png_text_chunks", "text_fields"):
                 pieces += [v for v in metadata.get(group, {}).values() if isinstance(v, str)]
         elif module.module == "pdf_structure":
             pieces += [item.get("text", "") for item in findings.get("hidden_text", [])]
+            pieces += [v for v in findings.get("metadata", {}).values() if isinstance(v, str)]
+        elif module.module == "hidden_content":
+            pieces += [item.get("text", "") for item in findings.get("recovered", [])]
+        elif module.module == "deep_stego":
+            pieces.append((findings.get("recovered") or {}).get("text", ""))
         elif module.module == "statistical_stego":
             payload = findings.get("payload") or {}
             if payload.get("found"):
@@ -75,6 +84,16 @@ def extracted_text(result) -> str:
         if piece and piece.strip():
             seen.setdefault(piece.strip(), None)
     return "\n".join(seen)
+
+
+def _decode_text(raw: bytes) -> str | None:
+    """Text files by their byte-order mark, otherwise UTF-8. NUL bytes mean the
+    content is not what the scanner would be reading."""
+    if raw.startswith((b"\xff\xfe", b"\xfe\xff")):
+        text = raw.decode("utf-16", errors="replace")
+    else:
+        text = raw.decode("utf-8-sig", errors="replace")
+    return None if "\x00" in text else text
 
 
 def _severity(text: str, user_prompt: bool = False) -> tuple[float, list[str]]:
@@ -93,15 +112,44 @@ def _discard(request: Request, job_id: str) -> None:
         logger.warning("could not discard job %s", job_id, exc_info=True)
 
 
+def _clean(request: Request, job_id: str, attachment: ChatAttachment) -> str:
+    """A flagged file never goes on as it came: make a clean copy and scan that.
+    Returns the copy's job id."""
+    state = request.app.state
+    child, _ = sanitize_and_rescan(job_id, state.repository, state.settings, state.detectors)
+    if child.result is None or child.result.risk.decision == Decision.BLOCK:
+        attachment.decision = Decision.BLOCK
+        attachment.reasons.append("Still unsafe after cleaning")
+    else:
+        attachment.reasons.append("A cleaned copy replaces the original")
+    return child.id
+
+
+def check_rate(request: Request) -> None:
+    calls = request.app.state.__dict__.setdefault("chat_calls", {})
+    recent = calls.setdefault(getattr(request.state, "user_id", None) or "local", deque())
+    now = monotonic()
+    while recent and now - recent[0] > 60:
+        recent.popleft()
+    if len(recent) >= RATE_LIMIT:
+        raise HTTPException(status_code=429, detail="Too many messages. Wait a minute and try again.")
+    recent.append(now)
+
+
 async def _check_file(request: Request, upload: UploadFile) -> tuple[ChatAttachment, str, str | None]:
     """(verdict on one file, the text recovered from it, the stored job id)."""
     state = request.app.state
     name = Path(upload.filename or "unnamed").name
-    if Path(name).suffix.lower() in TEXT_SUFFIXES:
+    header = await upload.read(8)
+    await upload.seek(0)
+    is_media = header.startswith((b"\x89PNG", b"\xff\xd8\xff", b"%PDF-"))
+    if Path(name).suffix.lower() in TEXT_SUFFIXES and not is_media:
         raw = await upload.read(MAX_TEXT_FILE_BYTES + 1)
         if len(raw) > MAX_TEXT_FILE_BYTES:
             raise HTTPException(status_code=413, detail=f"{name} is larger than {MAX_TEXT_FILE_BYTES // 1000} KB")
-        text = raw.decode("utf-8", errors="replace")
+        text = _decode_text(raw)
+        if text is None:  # fail closed, as for any file that cannot be checked
+            return ChatAttachment(name=name, kind="text", decision=Decision.BLOCK, score=1.0, reasons=["The file is not readable text"]), "", None
         severity, titles = await run_in_threadpool(_severity, text)
         decision = Decision.BLOCK if severity >= BLOCK_AT else Decision.FLAG if severity >= WARN_AT else Decision.ALLOW
         return ChatAttachment(name=name, kind="text", decision=decision, score=severity, reasons=titles, text=text[:2000]), text, None
@@ -145,6 +193,7 @@ async def chat(
     prompt: Annotated[str, Form()] = "",
     files: Annotated[list[UploadFile] | None, File()] = None,
 ) -> ChatResponse:
+    check_rate(request)
     files = files or []
     prompt = prompt.strip()
     if not prompt and not files:
@@ -164,6 +213,8 @@ async def chat(
             texts.append(text)
             if job_id:
                 jobs.append(job_id)
+                if attachment.decision == Decision.FLAG:
+                    jobs.append(await run_in_threadpool(_clean, request, job_id, attachment))
     except HTTPException:
         for job_id in jobs:
             _discard(request, job_id)

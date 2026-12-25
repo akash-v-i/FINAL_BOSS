@@ -22,8 +22,11 @@ from app.schemas import Decision, ModuleResult, ModuleStatus, RiskAssessment, Ri
 # instructions" payload through because Tesseract wasn't installed has failed
 # at its one job. So these two can independently force a BLOCK at a
 # comparatively low bar, since a matched phrase is already unambiguous.
-CONTENT_MATCH_DETECTORS = ("ocr_injection", "metadata", "pdf_structure")
+CONTENT_MATCH_DETECTORS = ("ocr_injection", "metadata", "pdf_structure", "hidden_content")
 CONTENT_MATCH_THRESHOLD = 0.75
+# A weaker content hit is still text that reads like an instruction. Averaged
+# with detectors that found nothing it would fall below the safe line.
+CONTENT_FLAG_THRESHOLD = 0.5
 
 # Found via manual testing: a 100%-embedded LSB image correctly hit
 # statistical_stego's chi-square component at 1.0 (about as confident as that
@@ -136,6 +139,30 @@ def assess_risk(modules: list[ModuleResult], settings: Settings, mode: str = "ba
             f"Override: {statistical_override} reached near-certain confidence "
             f"(score={module_scores[statistical_override]:.2f}) -- blocking regardless of the blended score.",
         )
+
+    # Text read straight out of the pixels is exact, not an estimate, so it counts
+    # even while the model's own score is advisory.
+    recovered = next(
+        (((m.findings or {}).get("recovered") or {}) for m in scored if m.module == "deep_stego"), {}
+    )
+    if any(hit["severity"] >= content_threshold for hit in recovered.get("injection_hits", [])):
+        level, decision = RiskLevel.MALICIOUS, Decision.BLOCK
+        risk_score = 1.0
+        reasons.insert(0, "Override: an injection phrase was recovered from data hidden in the pixels.")
+
+    if decision == Decision.ALLOW:
+        deep = next((m for m in usable if m.module == "deep_stego"), None)
+        if deep is not None and (deep.findings or {}).get("hidden_data_likely"):
+            level, decision = RiskLevel.SUSPICIOUS, Decision.FLAG
+            risk_score = max(risk_score, safe_max)
+            reasons.insert(0, "The steganalysis model found signs of hidden data -- flagging so a sanitized copy is forwarded.")
+
+    if decision == Decision.ALLOW:
+        weak = next((n for n in CONTENT_MATCH_DETECTORS if module_scores.get(n, 0.0) >= CONTENT_FLAG_THRESHOLD), None)
+        if weak is not None:
+            level, decision = RiskLevel.SUSPICIOUS, Decision.FLAG
+            risk_score = max(risk_score, safe_max)
+            reasons.insert(0, f"{weak} found hidden or appended content that may carry an instruction (score={module_scores[weak]:.2f}) -- flagging for review.")
 
     if decision == Decision.ALLOW:
         stego = next((m for m in usable if m.module == "statistical_stego"), None)

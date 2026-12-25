@@ -96,6 +96,9 @@ export default function HomePage() {
             <Button variant="ghost" size="sm" asChild className="hidden sm:inline-flex">
               <Link to="/dashboard">Admin console</Link>
             </Button>
+            <Button variant="outline" size="sm" asChild>
+              <Link to="/hidden">Find hidden data</Link>
+            </Button>
             <Button size="sm" asChild>
               <Link to="/chat">Open chat</Link>
             </Button>
@@ -122,8 +125,13 @@ export default function HomePage() {
                 </Link>
               </Button>
               <Button size="lg" variant="outline" asChild>
-                <a href="#how">See how it works</a>
+                <Link to="/hidden">
+                  <ScanText /> Find hidden data
+                </Link>
               </Button>
+              <a href="#how" className="self-center px-1 text-sm text-muted-foreground underline underline-offset-4 hover:text-foreground">
+                See how it works
+              </a>
             </div>
             {authEnabled ? <p className="text-sm text-muted-foreground">You will be asked to sign in first.</p> : null}
           </div>

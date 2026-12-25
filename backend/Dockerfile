@@ -7,7 +7,7 @@ RUN apt-get update && apt-get install -y --no-install-recommends tesseract-ocr l
 WORKDIR /app
 COPY requirements.txt .
 # CPU-only PyTorch keeps the image a few GB smaller than the default CUDA build.
-RUN pip install --no-cache-dir torch --index-url https://download.pytorch.org/whl/cpu \
+RUN pip install --no-cache-dir torch torchvision --index-url https://download.pytorch.org/whl/cpu \
     && pip install --no-cache-dir -r requirements.txt
 
 COPY app ./app

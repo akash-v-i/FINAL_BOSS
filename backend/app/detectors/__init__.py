@@ -46,14 +46,19 @@ class UnavailableDetector:
 def default_detectors(settings) -> list[Detector]:  # noqa: ANN001 - Settings, avoids import cycle
     from app.detectors.cnn_stego import build_cnn_detector
     from app.detectors.dct_analysis import DctAnalysisDetector
+    from app.detectors.hidden_content import HiddenContentDetector
+    from app.detectors.deep_stego import build_deep_detector
     from app.detectors.metadata_detector import MetadataDetector
     from app.detectors.ocr_injection import build_ocr_detector
     from app.detectors.statistical_stego import StatisticalStegoDetector
 
-    return [
+    detectors = [
         build_ocr_detector(settings.enable_ocr),
         MetadataDetector(),
         StatisticalStegoDetector(),
         DctAnalysisDetector(),
         build_cnn_detector(settings.cnn_model_path),
+        HiddenContentDetector(),
     ]
+    deep = build_deep_detector(settings.stego_model_path)
+    return detectors + ([deep] if deep else [])

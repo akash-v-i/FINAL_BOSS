@@ -18,6 +18,7 @@ import {
   Activity,
   MessageSquareWarning,
   MessageSquare,
+  ScanSearch,
 } from 'lucide-react'
 import type { ComponentType, SVGProps } from 'react'
 import {
@@ -47,6 +48,7 @@ const MODULE_ICON: Record<string, Icon> = {
   dct_analysis: AudioWaveform,
   cnn_stego: Network,
   pdf_structure: FileText,
+  hidden_content: ScanSearch,
 }
 
 const GATEWAY: { to: string; label: string; icon: Icon; end?: boolean }[] = [
@@ -154,6 +156,14 @@ export function AppSidebar() {
                 <Download />
                 <span>Export ledger (CSV)</span>
               </a>
+            </SidebarMenuButton>
+          </SidebarMenuItem>
+          <SidebarMenuItem>
+            <SidebarMenuButton asChild>
+              <Link to="/hidden">
+                <ScanSearch />
+                <span>Find hidden data</span>
+              </Link>
             </SidebarMenuButton>
           </SidebarMenuItem>
           <SidebarMenuItem>

@@ -113,7 +113,9 @@ export const IN_FLIGHT_STATUSES: JobStatus[] = ['queued', 'processing']
 export const MODULE_ORDER = ['ocr_injection', 'metadata', 'statistical_stego', 'dct_analysis', 'cnn_stego', 'pdf_structure']
 
 export function sortModulesForDisplay<T extends { module: string }>(modules: T[]): T[] {
-  return [...modules].sort((a, b) => MODULE_ORDER.indexOf(a.module) - MODULE_ORDER.indexOf(b.module))
+  // Optional detectors that are not in the list go last.
+  const rank = (name: string) => (MODULE_ORDER.indexOf(name) + MODULE_ORDER.length + 1) % (MODULE_ORDER.length + 1)
+  return [...modules].sort((a, b) => rank(a.module) - rank(b.module))
 }
 
 export interface AgentSource {
@@ -315,4 +317,32 @@ export interface ChatIncident {
   prompt_score: number
   reasons: string[]
   attachments: ChatAttachment[]
+}
+
+export interface RecoveredFile {
+  name: string
+  size: number
+  base64: string | null
+}
+
+export interface ExtractItem {
+  technique: string
+  title: string
+  how: string[]
+  exact: boolean
+  text: string | null
+  instructions: string[]
+  possible_instruction: boolean
+  label?: string
+  file: RecoveredFile | null
+  image: string | null
+}
+
+export interface ExtractResult {
+  kind: string
+  found: ExtractItem[]
+  checked: { technique: string; label: string; status: string }[]
+  views: { label: string; image: string }[]
+  cannot_read: string[]
+  seconds: number
 }

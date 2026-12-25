@@ -1,0 +1,27 @@
+{
+  "how": "Pass mark = halfway between the highest score on 48 clean test pictures of that kind and 1.0 (png = former JPEGs only). detected = share of 0.4 bits-per-pixel test stego above it (null = no simulator here). usable = mark at most 0.985 and, where measured, at least half detected.",
+  "false_alarms_on_unseen_clean": {"png": 0.057, "jpg444": 0.024, "jpg420": 0.021},
+  "families": {
+    "png": {
+      "lsbr": {"threshold": 0.995, "detected": null, "usable": false},
+      "lsbm": {"threshold": 0.977, "detected": 1.0, "usable": true},
+      "hill": {"threshold": 0.936, "detected": 0.92, "usable": true},
+      "uniw": {"threshold": 0.98, "detected": 0.71, "usable": true},
+      "steganogan": {"threshold": 0.75, "detected": null, "usable": true}
+    },
+    "jpg444": {
+      "steghide": {"threshold": 0.75, "detected": null, "usable": true},
+      "outguess": {"threshold": 0.75, "detected": null, "usable": true},
+      "nsf5": {"threshold": 0.929, "detected": 0.78, "usable": true},
+      "juniw": {"threshold": 0.978, "detected": 0.1, "usable": false},
+      "jmipod": {"threshold": 0.846, "detected": 0.0, "usable": false}
+    },
+    "jpg420": {
+      "steghide": {"threshold": 0.75, "detected": null, "usable": true},
+      "outguess": {"threshold": 1.0, "detected": null, "usable": false},
+      "nsf5": {"threshold": 0.881, "detected": 1.0, "usable": true},
+      "juniw": {"threshold": 1.0, "detected": null, "usable": false},
+      "jmipod": {"threshold": 0.999, "detected": null, "usable": false}
+    }
+  }
+}

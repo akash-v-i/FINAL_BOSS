@@ -33,14 +33,29 @@ def _printable_ratio(data: bytes) -> float:
     return sum(32 <= b <= 126 or b in (9, 10, 13) for b in data) / len(data)
 
 
-def _bitstreams(rgb: np.ndarray) -> dict[str, bytes]:
-    """The LSB layouts embedders commonly use, each packed MSB-first."""
+def _bitstreams(rgb: np.ndarray, max_bytes: int = _MAX_BYTES) -> dict[str, bytes]:
+    """The LSB layouts embedders commonly use: the two lowest bit planes, both
+    packing orders, either channel order, single channels and column order."""
+    # Trim before building the views: reordering a whole 24-megapixel photo to
+    # read its first few megabytes is most of the cost.
+    height, width = rgb.shape[:2]
+    columns = rgb[:, : min(width, max_bytes * 8 // (height * 3) + 1)]
+    rgb_rows = rgb[: min(height, max_bytes * 8 // width + 1)]  # enough for one channel alone
+    layouts = {
+        "rgb_interleaved": rgb_rows,
+        "red_only": rgb_rows[:, :, 0],
+        "green_only": rgb_rows[:, :, 1],
+        "blue_only": rgb_rows[:, :, 2],
+        "bgr_interleaved": rgb_rows[:, :, ::-1],
+        "column_interleaved": columns.transpose(1, 0, 2),
+    }
     streams: dict[str, bytes] = {}
-    interleaved = (rgb.reshape(-1) & 1).astype(np.uint8)
-    streams["rgb_interleaved"] = np.packbits(interleaved[: _MAX_BYTES * 8]).tobytes()
-    for index, name in enumerate(("red", "green", "blue")):
-        plane = (rgb[:, :, index].reshape(-1) & 1).astype(np.uint8)
-        streams[f"{name}_only"] = np.packbits(plane[: _MAX_BYTES * 8]).tobytes()
+    for plane in (0, 1):
+        for order, suffix in (("big", ""), ("little", "_low_bit_first")):
+            for name, view in layouts.items():
+                flat = view.reshape(-1)[: max_bytes * 8]
+                label = f"{name}{suffix}" + ("_bit1" if plane else "")
+                streams[label] = np.packbits((flat >> plane) & 1, bitorder=order).tobytes()
     return streams
 
 
@@ -58,7 +73,10 @@ def _try_raw_text(stream: bytes) -> bytes | None:
     end = 0
     while end < min(len(stream), 512) and (32 <= stream[end] <= 126 or stream[end] in (10, 13)):
         end += 1
-    return stream[:end] if end >= _MIN_RAW_TEXT_CHARS else None
+    # Repeating bit patterns in flat artwork spell runs like 'UUUUUUUU'.
+    if end < _MIN_RAW_TEXT_CHARS or len(set(stream[:end])) < 6:
+        return None
+    return stream[:end]
 
 
 def extract_lsb_payload(rgb: np.ndarray) -> dict:

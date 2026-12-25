@@ -35,6 +35,18 @@ def contrast_view(rgb: np.ndarray) -> np.ndarray:
     return cv2.cvtColor(lab, cv2.COLOR_LAB2RGB)
 
 
+def off_page_view(rgb: np.ndarray) -> np.ndarray | None:
+    """Black wherever a pixel differs at all from the page colour, which shows
+    text of any faintness. None unless the picture has a flat background."""
+    grey = cv2.cvtColor(rgb, cv2.COLOR_RGB2GRAY)
+    counts = np.bincount(grey.ravel(), minlength=256)
+    page = int(counts.argmax())
+    if counts[page] < 0.3 * grey.size:
+        return None
+    marks = np.abs(grey.astype(np.int16) - page) >= 2
+    return np.stack([np.where(marks, 0, 255).astype(np.uint8)] * 3, axis=-1)
+
+
 def channel_difference_map(rgb: np.ndarray) -> np.ndarray:
     """How far apart the three colour channels are at each pixel. On a grey
     document this is flat except where something was written in a single

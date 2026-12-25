@@ -12,6 +12,7 @@ import AnalyticsPage from './pages/analytics'
 import NotFoundPage from './pages/not-found'
 import { AuthRoot, RequireAdmin, RequireAuth } from './components/auth'
 import ChatPage from './pages/chat'
+import HiddenDataPage from './pages/hidden'
 import IncidentsPage from './pages/incidents'
 import { SignInPage, SignUpPage } from './pages/sign-in'
 
@@ -26,6 +27,7 @@ export const router = createBrowserRouter([
         element: <RequireAuth />,
         children: [
           { path: '/chat/:chatId?', element: <ChatPage /> },
+          { path: '/hidden', element: <HiddenDataPage /> },
           {
             path: '/dashboard',
             element: (

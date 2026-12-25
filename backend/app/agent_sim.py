@@ -50,7 +50,7 @@ def gather_sources(path: Path, ocr_backend=None) -> list[AgentSource]:
             pass
 
     metadata = extract_metadata(path)
-    for key, value in {**metadata.get("exif", {}), **metadata.get("png_text_chunks", {})}.items():
+    for key, value in {**metadata.get("exif", {}), **metadata.get("png_text_chunks", {}), **metadata.get("text_fields", {})}.items():
         if isinstance(value, str) and value.strip():
             sources.append(AgentSource(channel="metadata", text=f"{key}: {value}"[:1500]))
 

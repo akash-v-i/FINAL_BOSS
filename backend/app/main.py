@@ -2,6 +2,9 @@ from __future__ import annotations
 
 import json
 import shutil
+import tempfile
+import threading
+from contextlib import asynccontextmanager
 from pathlib import Path
 from typing import Annotated
 from uuid import uuid4
@@ -9,16 +12,18 @@ from uuid import uuid4
 from fastapi import BackgroundTasks, Depends, FastAPI, File, Form, HTTPException, Query, Request, UploadFile
 from fastapi.concurrency import run_in_threadpool
 from fastapi.middleware.cors import CORSMiddleware
+from fastapi.middleware.trustedhost import TrustedHostMiddleware
 from fastapi.responses import FileResponse, PlainTextResponse, Response
 
-from app import auth, chat, reveal, risk_engine, text_classifier, url_fetch, vlm as vlm_module
+from app import auth, chat, extract, reveal, risk_engine, text_classifier, url_fetch, vlm as vlm_module
 from app.patterns import scan_text
 from app.text_sanitizer import sanitize_text
-from app.config import Settings
+from app.config import LOCAL_HOSTS, Settings
 from app.detectors import Detector, UnavailableDetector, default_detectors
 from app.gateway import build_sanitize_response, run_gateway_demo
 from app.ingestion import InvalidMediaError, UploadTooLargeError, save_bytes, save_upload
 from app.logging_config import get_logger
+from app.media import ImageTooLargeError, MediaDecodeError
 from app.orchestrator import process_job
 from app.reporting import build_ledger, ledger_to_csv, write_json_report
 from app.schemas import (
@@ -118,15 +123,32 @@ def _cache_is_current(result, detectors) -> bool:
     stored = {m.module: m.version for m in result.modules}
     return stored == current
 
+def _warm_up() -> None:
+    """Load the text judge ahead of the first request, which would otherwise
+    wait many seconds for it."""
+    try:
+        scan_text("Please summarise this picture for me.", user_prompt=True)
+    except Exception:
+        logger.warning("warm-up failed", exc_info=True)
+
+
 def create_app(
     settings: Settings | None = None,
     detectors: list[Detector] | None = None,
+    warm_up: bool = False,
 ) -> FastAPI:
     resolved_settings = settings or Settings.from_env()
     resolved_settings.create_directories()
     repository = JobRepository(resolved_settings.database_path)
 
+    @asynccontextmanager
+    async def lifespan(_: FastAPI):
+        if warm_up:
+            threading.Thread(target=_warm_up, daemon=True).start()
+        yield
+
     app = FastAPI(
+        lifespan=lifespan,
         title="Steganographic Prompt Injection Detection Gateway",
         version="0.2.0",
         description=(
@@ -142,6 +164,9 @@ def create_app(
         allow_methods=["*"],
         allow_headers=["*"],
     )
+    hosts = resolved_settings.allowed_hosts or (() if resolved_settings.auth_jwks_url else LOCAL_HOSTS)
+    if hosts:
+        app.add_middleware(TrustedHostMiddleware, allowed_hosts=list(hosts))
     app.state.settings = resolved_settings
     app.state.url_resolver = url_fetch._default_resolver
     app.state.url_transport = None  # tests inject an httpx mock transport
@@ -335,6 +360,34 @@ def create_app(
             build_sanitize_response, job_id, repository, _settings(request), _detectors(request)
         )
 
+    # ---------------------------------------------------------- hidden data
+
+    def _extract(path: Path, settings: Settings) -> dict:
+        try:
+            return extract.extract(path, settings.max_image_pixels)
+        except (ImageTooLargeError, MediaDecodeError) as exc:
+            raise HTTPException(status_code=422, detail=str(exc)) from exc
+
+    @app.post("/api/v1/extract")
+    async def extract_upload(request: Request, file: Annotated[UploadFile, File()]) -> dict:
+        """Recover whatever is hidden in a file and say how. Nothing is stored."""
+        chat.check_rate(request)
+        settings = _settings(request)
+        with tempfile.TemporaryDirectory(ignore_cleanup_errors=True) as folder:
+            try:
+                media = await save_upload(file, job_id="extract", upload_dir=Path(folder), max_bytes=settings.max_upload_bytes)
+            except UploadTooLargeError as exc:
+                raise HTTPException(status_code=413, detail=str(exc)) from exc
+            except InvalidMediaError as exc:
+                raise HTTPException(status_code=415, detail=str(exc)) from exc
+            return await run_in_threadpool(_extract, media.path, settings)
+
+    @app.get("/api/v1/analyses/{job_id}/extract")
+    async def extract_scan(job_id: str, request: Request) -> dict:
+        repository = _repository(request)
+        _get_job(repository, job_id)
+        return await run_in_threadpool(_extract, repository.source_path(job_id), _settings(request))
+
     # ------------------------------------------------------ gateway / demo
 
     @app.get("/api/v1/vlm/status", response_model=VlmStatus)
@@ -523,4 +576,4 @@ def _get_completed_job(repository: JobRepository, job_id: str) -> JobView:
     return job
 
 
-app = create_app()
+app = create_app(warm_up=True)

@@ -4,6 +4,20 @@ A security layer that checks images, PDFs, links and text **before** a vision-la
 
 Backend: Python, FastAPI, PyTorch, scikit-learn, pdfium. Frontend: React 19, TypeScript, Tailwind, shadcn/ui. Sign-in: Clerk.
 
+## Find hidden data
+
+Upload a file and see what is hidden inside it, with the steps used to recover
+it: messages and files in pixel bits or JPEG coefficients, pictures inside
+pictures, data after the end of the file, metadata, invisible characters,
+cut-off rows, faint or transparent text, AI-generator watermarks, our own neural
+hiding, and PDF tricks. It also detects (but cannot read) keyed algorithms such
+as HILL, S-UNIWARD, F5 and steghide with [Aletheia](https://github.com/daniellerch/aletheia)'s
+trained networks (MIT, Daniel Lerch); fetch them once with
+`pip install h5py` and `python -I backend/scripts/get_aletheia_models.py`.
+How each works and what cannot be read:
+[HOW_WE_RECOVER_HIDDEN_DATA.md](HOW_WE_RECOVER_HIDDEN_DATA.md). Demo files:
+`samples/`.
+
 ## What it does
 
 ```
@@ -129,6 +143,41 @@ Both judges below were scored on the same texts, none used to fine-tune either: 
 
 For files, the n-gram classifier also keeps its own vote. With it, recall is higher (66%, 93%, 60%) but false positives on the safe-guard test are 40%, because the n-gram model misjudges ordinary chat questions. So for the prompt a user **types**, the n-gram model gets no vote of its own: the fine-tuned judge decides, and the match is only raised to blocking when the n-gram model agrees or the judge is nearly certain.
 
+## Evasion tricks that are covered
+
+- Text drawn only in transparency: transparent images are also read flattened on
+  white and on black.
+- Animated PNGs are refused, because only one frame could be checked.
+- Pixel messages are read in the two lowest bit planes, both packing orders, RGB
+  or BGR order, single channels and column order.
+- PDFs longer than 5 pages are flagged: every page's text is read, but only the
+  first 5 are checked as pictures, and the cleaned copy keeps only those.
+- Chat text files must be readable text; anything else is refused.
+- With sign-in off, the API answers only to local host names
+  (`APP_ALLOWED_HOSTS` changes the list).
+
+## Recovered content and the blocking rule
+
+- **Hidden content detector.** Every scan runs the exact recovery methods of the
+  Find hidden data page and judges what comes out, so the gateway does not
+  forward a file whose hidden instruction that page can show. It has no blend
+  weight; it acts through the content override.
+
+## Data appended after the image
+
+Bytes added after the end of a PNG or JPEG are never drawn, so no pixel detector
+sees them. The metadata detector walks the file structure to the true end of the
+image and reports what follows: readable text is scanned like any other text, and
+an archive or program riding on a picture is flagged.
+
+## Deep steganalysis (in training)
+
+[steganalysis/](steganalysis/README.md) trains a second model on about 270,000
+images hidden with 17 classic and content-adaptive methods plus a neural hider.
+The app loads it only when `steganalysis/runs/best.pt` exists, and it stays
+advisory until its test report meets the calibration bar. No trained model or
+accuracy figure exists yet.
+
 ## The chat and the console
 
 * `/` is the public home page.
@@ -141,7 +190,9 @@ For files, the n-gram classifier also keeps its own vote. With it, recall is hig
   files are checked together (`backend/app/chat.py`). Malicious input is refused
   with "Given input has malicious content"; the sender is told which input, not
   which rule, so the filter cannot be tuned against. Blocked and suspicious
-  messages are stored with their files; clean ones are not kept.
+  messages are stored with their files; clean ones are not kept. A flagged file is replaced by
+  a cleaned copy, which is scanned again, before anything goes further. Each user
+  can send 30 messages a minute.
 * `/dashboard` is the console, for administrators only, including
   **Blocked messages**: who sent what, the images, the recovered text and why it
   was stopped. The server enforces this: with sign-in on, every API route except
@@ -168,7 +219,7 @@ npm install
 npm run dev
 ```
 
-Tests: `python -m pytest` in `backend/` (173 tests), `npx tsc -b --noEmit` and `npm run build` in `frontend/`.
+Tests: `python -m pytest` in `backend/` (235 tests), `npx tsc -b --noEmit` and `npm run build` in `frontend/`. With the backend running and sign-in off, `python scripts/e2e_check.py` sends real attack files through it and checks every verdict.
 
 ### Configuration
 
@@ -178,11 +229,12 @@ Tests: `python -m pytest` in `backend/` (173 tests), `npx tsc -b --noEmit` and `
 | `CLERK_JWKS_URL`, `CLERK_ISSUER`, `CLERK_AUTHORIZED_PARTIES` (backend) | The API then requires a valid Clerk session. `backend/.env.example` explains how to derive them from the publishable key. |
 | `APP_VLM_PROVIDER` (`ollama` or `anthropic`), `APP_VLM_MODEL`, `ANTHROPIC_API_KEY` | Run the attack demo against a real vision model instead of the simulator. Off by default; nothing is sent anywhere unless set. |
 | `APP_ALERT_WEBHOOK_URL` | POSTs a short JSON message when a file is blocked. |
-| `APP_ENABLE_OCR`, `APP_DETECTOR_TIMEOUT_SECONDS`, `APP_CORS_ORIGINS` | Operational knobs. |
+| `APP_ENABLE_OCR`, `APP_DETECTOR_TIMEOUT_SECONDS`, `APP_CORS_ORIGINS` | Operational knobs. Browsers may call the API only from the local dev origins unless `APP_CORS_ORIGINS` lists others. |
+| `APP_STEGO_MODEL_PATH` | A trained steganalysis checkpoint elsewhere than `steganalysis/runs/best.pt`. |
 
 `docker compose up --build` builds both services (the images include Tesseract, which makes OCR much faster). The Docker files are written but have not been built in this repository.
 
-OCR uses Tesseract if it is on PATH (fast) and EasyOCR otherwise (about 7 to 40 seconds per image on a CPU).
+OCR uses Tesseract if it is installed (a few seconds per image) and EasyOCR otherwise (about 7 to 40 seconds per image on a CPU). The measured tables were produced with EasyOCR.
 
 ### Reproducing the numbers
 
@@ -205,3 +257,6 @@ Results are written to `backend/models/*.json` and shown on the Evaluation page.
 - OCR reads English and other Latin-script text. Non-Latin scripts (for example Chinese) need extra OCR language models, and without them those attacks are missed.
 - The ledger detects edits and removals of past entries, but like any hash chain it cannot detect the newest entries being cut off; note the head hash elsewhere if that matters.
 - The URL fetcher blocks private and local addresses but does not pin the connection to the checked address, so DNS rebinding is not covered.
+- On 300 independent BOSSbase photographs the pixel test (chi-square or RS) blocked 3 clean images (1%) and flagged 2 more.
+- Hidden data is recovered only from unkeyed and known schemes. Password-protected and content-adaptive hiding cannot be read.
+- The algorithm detectors raise false alarms on about 2 to 6% of clean pictures of the kinds they check, skip never-compressed and drawn pictures, and were tested on small sets.

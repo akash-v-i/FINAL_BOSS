@@ -1,6 +1,6 @@
 import { Link } from 'react-router-dom'
 import { UserButton, Show, SignInButton } from '@clerk/react'
-import { LayoutDashboard, MoreHorizontal, Pencil, Search, SquarePen, Trash2 } from 'lucide-react'
+import { LayoutDashboard, ScanSearch, MoreHorizontal, Pencil, Search, SquarePen, Trash2 } from 'lucide-react'
 import { authEnabled } from '@/components/auth'
 import { Wordmark } from '@/components/logo'
 import { Button } from '@/components/ui/button'
@@ -114,6 +114,15 @@ export function ChatSidebar({
       </SidebarContent>
 
       <SidebarFooter className="border-t p-3">
+        <SidebarMenu>
+          <SidebarMenuItem>
+            <SidebarMenuButton asChild>
+              <Link to="/hidden">
+                <ScanSearch /> <span>Find hidden data</span>
+              </Link>
+            </SidebarMenuButton>
+          </SidebarMenuItem>
+        </SidebarMenu>
         {isAdmin ? (
           <SidebarMenu>
             <SidebarMenuItem>

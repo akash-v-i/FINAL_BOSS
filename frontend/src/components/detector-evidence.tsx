@@ -160,13 +160,17 @@ function Body({ result }: { result: ModuleResult }) {
 
     case 'metadata': {
       const meta = rec(f.metadata)
-      const fields = Object.keys(rec(meta.exif)).length + Object.keys(rec(meta.png_text_chunks)).length
+      const appended = rec(f.appended_data)
+      const fields = Object.keys(rec(meta.exif)).length + Object.keys(rec(meta.png_text_chunks)).length + Object.keys(rec(meta.text_fields)).length
       return (
         <div className="space-y-4">
           <Facts
             rows={[
               ['Format', str(meta.format) || 'unknown'],
               ['Metadata fields', String(fields)],
+              ...(num(appended.bytes)
+                ? ([['Data after the end of the image', `${num(appended.bytes)} bytes${str(appended.file_type) ? `, ${str(appended.file_type)}` : ''}`]] as [string, string][])
+                : []),
             ]}
           />
           <Hits hits={arr(f.injection_hits)} />
@@ -254,6 +258,43 @@ function Body({ result }: { result: ModuleResult }) {
               <AlertDescription>{reason}</AlertDescription>
             </Alert>
           ) : null}
+        </div>
+      )
+    }
+
+    case 'hidden_content': {
+      const recovered = arr(f.recovered).map(rec)
+      if (recovered.length === 0) return <p className="text-sm text-muted-foreground">Nothing hidden could be recovered.</p>
+      return (
+        <ul className="divide-y border-y">
+          {recovered.map((item, i) => (
+            <li key={i} className="space-y-1 py-2.5 text-sm">
+              <p className="text-xs text-muted-foreground">{str(item.title)}</p>
+              {str(item.text) ? <p className="break-words whitespace-pre-wrap font-mono text-xs">{str(item.text)}</p> : null}
+            </li>
+          ))}
+        </ul>
+      )
+    }
+
+    case 'deep_stego': {
+      const recovered = rec(f.recovered)
+      return (
+        <div className="space-y-4">
+          <Facts
+            rows={[
+              ['Hidden data likely', f.hidden_data_likely === true ? 'Yes' : 'No'],
+              ['Regions flagged', str(f.tiles_flagged)],
+              ...(str(f.likely_method)
+                ? ([
+                    ['Likely method', str(f.likely_method)],
+                    ['Estimated rate', String(num(f.estimated_rate) ?? 0)],
+                  ] as [string, string][])
+                : []),
+            ]}
+          />
+          <Text title={`Recovered content (${str(recovered.how)})`} text={str(recovered.text)} />
+          {str(recovered.text) ? <Hits hits={arr(recovered.injection_hits)} /> : null}
         </div>
       )
     }

@@ -44,6 +44,11 @@ def build_ledger(jobs: list[JobView], chain: dict[str, dict] | None = None) -> l
     return entries
 
 
+def _cell(value: str) -> str:
+    """Spreadsheets run cells that start like a formula; a leading quote stops that."""
+    return "'" + value if value.startswith(("=", "+", "-", "@", "\t", "\r")) else value
+
+
 def ledger_to_csv(entries: list["LedgerEntry"]) -> str:
     import csv
     import io
@@ -56,7 +61,7 @@ def ledger_to_csv(entries: list["LedgerEntry"]) -> str:
     )
     for e in entries:
         writer.writerow(
-            [e.job_id, e.parent_job_id or "", e.file, e.sha256, e.created_at.isoformat(), e.status.value,
+            [e.job_id, e.parent_job_id or "", _cell(e.file), e.sha256, e.created_at.isoformat(), e.status.value,
              e.decision.value if e.decision else "", e.risk_level.value if e.risk_level else "",
              "" if e.risk_score is None else e.risk_score, "" if e.trust_score is None else e.trust_score,
              ";".join(e.flagged_modules), "" if e.seq is None else e.seq, e.prev_hash or "", e.entry_hash or ""]
