@@ -27,7 +27,8 @@ PART = "1/4\"""",
 !wget -q -P /kaggle/tmp/raw http://data.vision.ee.ethz.ch/cvl/DIV2K/DIV2K_train_HR.zip
 !wget -q -P /kaggle/tmp/raw http://data.vision.ee.ethz.ch/cvl/DIV2K/DIV2K_valid_HR.zip
 !ls -l /kaggle/tmp/raw""",
-    "!python generate.py --raw /kaggle/tmp/raw --out /kaggle/working/dataset --workers 4 --part {PART}",
+    # a Kaggle run is lost if it passes 12 hours, so stop early and keep what is built
+    "!python generate.py --raw /kaggle/tmp/raw --out /kaggle/working/dataset --workers 4 --part {PART} --max-hours 7",
 ]
 
 TRAIN = [

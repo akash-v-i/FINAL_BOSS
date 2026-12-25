@@ -104,7 +104,7 @@ def samples_for_tile(pixels: np.ndarray, seed: int):
 
 
 def build_shard(job) -> tuple[str, int, int]:
-    shard, sources, out, max_tiles = job
+    shard, sources, out, max_tiles, deadline = job
     target = out / f"{shard}.pack"  # a zip; Kaggle would unpack a .zip
     index = out / f"{shard}.csv"
     if target.exists() and index.exists():
@@ -113,7 +113,11 @@ def build_shard(job) -> tuple[str, int, int]:
 
     rows, failures, archives = [], 0, {}
     with zipfile.ZipFile(f"{target}.tmp", "w", zipfile.ZIP_STORED) as sink:
-        for archive, member in sources:
+        for done, (archive, member) in enumerate(sources):
+            if deadline and time.time() > deadline:
+                break  # keep what is built: a run cut off by a session limit loses everything
+            if done and done % 50 == 0:
+                print(f"  {shard}: {done}/{len(sources)} photographs, {len(rows)} images", flush=True)
             if archive not in archives:
                 archives[archive] = zipfile.ZipFile(archive)
             image = Image.open(io.BytesIO(archives[archive].read(member)))
@@ -135,6 +139,9 @@ def build_shard(job) -> tuple[str, int, int]:
                     sink.writestr(name, data)
                     rows.append((name, shard, split_of(member), source, f"{source}_{number:02d}",
                                  domain, method, rate, quality))
+    if not rows:
+        os.remove(f"{target}.tmp")
+        return shard, 0, failures
     with index.open("w", newline="") as handle:
         writer = csv.writer(handle)
         writer.writerow(FIELDS)
@@ -165,6 +172,7 @@ def main() -> None:
     parser.add_argument("--limit-sources", type=int, default=0, help="small run for testing")
     parser.add_argument("--part", default="1/1", help="build only part i of n (run parts side by side)")
     parser.add_argument("--background", action="store_true", help="run at low priority")
+    parser.add_argument("--max-hours", type=float, default=0, help="stop and keep what is built by then")
     args = parser.parse_args()
     if args.background:
         lower_priority()
@@ -179,8 +187,9 @@ def main() -> None:
         sources = sources[: args.limit_sources]
     args.out.mkdir(parents=True, exist_ok=True)
 
+    deadline = time.time() + args.max_hours * 3600 if args.max_hours else 0
     jobs = [
-        (f"shard{i // SOURCES_PER_SHARD:03d}", sources[i : i + SOURCES_PER_SHARD], args.out, args.max_tiles)
+        (f"shard{i // SOURCES_PER_SHARD:03d}", sources[i : i + SOURCES_PER_SHARD], args.out, args.max_tiles, deadline)
         for i in range(0, len(sources), SOURCES_PER_SHARD)
     ]
     part, parts = (int(v) for v in args.part.split("/"))

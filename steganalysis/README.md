@@ -20,9 +20,10 @@ none until then.
 Kaggle needs a phone-verified account before a notebook can use the internet.
 
 1. `python kaggle/make_notebooks.py` (already run; re-run after code changes).
-2. Upload `kaggle/1_generate.ipynb` four times. Set `PART` to `1/4` ... `4/4`,
-   Accelerator **None**, Internet **On**, then **Save & Run All**. Expect
-   several hours each (estimated from laptop timings, not measured on Kaggle).
+2. Upload `kaggle/1_generate_1of4.ipynb` ... `1_generate_4of4.ipynb`,
+   Accelerator **None**, Internet **On**, then **Save & Run All**. Each stops
+   after 7 hours and keeps what it has built, well inside Kaggle's 12-hour
+   limit, so the Kaggle copy can be smaller than the full set.
 3. Upload `kaggle/2_train.ipynb`. Accelerator **GPU**, Internet **On**. Add the
    outputs of the four generate notebooks as inputs, then **Save & Run All**.
 4. Training fits its schedule into 10 hours after the first epoch and stops by
