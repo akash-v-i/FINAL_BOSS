@@ -215,7 +215,7 @@ Across all conditions: **precision 1.00, false alarms 0%, recall 53%, AUC 0.84**
 In our simulated attack, the simple test agent obeyed the hidden prompt every time without Aegis and never with it. This agent is a simulator, not a real language model.
 
 ### Testing and speed
-- 235 automated tests passed. The end-to-end script (`backend/scripts/e2e_check.py`) passed all 14 checks against the running server.
+- 236 automated tests passed. The end-to-end script (`backend/scripts/e2e_check.py`) passed all 14 checks against the running server.
 - With Tesseract installed, an ordinary image takes about 2 to 5 seconds on our laptop CPU, and a 24-megapixel photo about half a minute to a minute. The first request after starting is slower.
 
 ## 11. What is new in our work
