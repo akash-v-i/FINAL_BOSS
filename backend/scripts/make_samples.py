@@ -265,6 +265,12 @@ def build(folder: Path) -> list[tuple[str, str, str, str]]:
         "The invisible watermark Stable Diffusion XL puts in its images")
     add("16_hidden_with_hill.png", hidden_with_hill(cover(160)), "deep", "HILL",
         "Random data hidden with the HILL algorithm (detected, cannot be read without the key)")
+
+    from app.embedding import embed_dct_rate
+
+    add("17_hidden_in_frequencies.png", encode(embed_dct_rate(cover(170), 1.0, 170)), "dct",
+        "flagged in Scan and chat",
+        "Random data hidden in the DCT frequencies (for Scan or chat; it cannot be read)")
     return made
 
 

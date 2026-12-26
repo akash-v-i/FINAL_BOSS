@@ -7,8 +7,8 @@ Lossless pictures: hiding in the frequency domain snaps chosen coefficients onto
 a grid (multiples of a step), which survives saving as pixels only if the step
 is coarse. So the sign of hiding is a coarse grid at a few frequencies. Other
 things leave grids too, and each is ruled out:
-  - a past JPEG compression also puts the block averages (DC) on a grid, or
-    leaves fine grids at many other frequencies;
+  - a past JPEG compression also leaves the differences between neighbouring
+    block averages on a grid, or fine grids at many other frequencies;
   - sharpened or noisy former JPEGs keep a grid only at high frequencies, so two
     low ones are required;
   - repeated patterns (stripes, pixel art) give identical blocks, counted once;
@@ -43,16 +43,17 @@ _FREQUENCIES = [
     (0, 4), (0, 5), (1, 4), (2, 3), (3, 2), (4, 1), (5, 0), (6, 0), (5, 1), (4, 2), (3, 3), (2, 4), (1, 5), (0, 6),
 ]  # fmt: skip
 _STEPS = np.arange(2, 65, dtype=np.float64)
+_DC_STEPS = np.arange(2, 64.25, 0.25)  # finer: a brightness or contrast change rescales the grid
 COARSE_STEP = 8  # smaller grids do not survive the rounding to whole pixel values
-ON_COARSE_GRID, ON_FINE_GRID = 0.2, 0.1  # mean cosine: 0 = no grid, 1 = exactly on it
-DC_GRID = 0.2  # block averages this close to a grid mean a past JPEG compression
+ON_COARSE_GRID, ON_FINE_GRID = 0.15, 0.1  # mean cosine: 0 = no grid, 1 = exactly on it
+DC_GRID = 0.2  # block averages' differences this close to a grid mean a past JPEG compression
 MIN_SUPPORT = 0.08  # share of blocks whose value must take part in a grid
 MIN_BLOCKS, MAX_BLOCKS = 200, 20000
 MIN_LOW_FREQUENCIES, MAX_FREQUENCIES = 2, 12  # fewer is chance; more is JPEG compression
 MAX_OTHER_FINE = 3
 DETECTED_SCORE = 0.8  # enough to flag; a statistical estimate should not block on its own
 
-# Used when a JPEG-coded source has no table to read, and by app.embedding.
+# The standard JPEG luminance table (quality 50), used by the reference hider in app.embedding.
 DEFAULT_LUMA_QUANT_TABLE = np.array(
     [
         [16, 11, 10, 16, 24, 40, 51, 61],
@@ -75,6 +76,21 @@ def _block_dct_coefficients(gray: np.ndarray) -> np.ndarray:
     return dctn(blocks.reshape(-1, 8, 8) - 128.0, axes=(1, 2), norm="ortho")
 
 
+def _average_grid(luma: np.ndarray) -> float:
+    """Do neighbouring block averages differ by multiples of one step? Differences,
+    not the averages themselves: in a dark or flat photo the averages sit so
+    close together that they look like a grid."""
+    height, width = luma.shape[0] // 8 * 8, luma.shape[1] // 8 * 8
+    averages = luma[:height, :width].reshape(height // 8, 8, width // 8, 8).mean(axis=(1, 3)) * 8
+    steps = np.concatenate([np.diff(averages, axis=0).ravel(), np.diff(averages, axis=1).ravel()])
+    steps = np.abs(steps[:: len(steps) // MAX_BLOCKS + 1])[:, None]
+    far = steps >= _DC_STEPS / 2
+    count = far.sum(axis=0)
+    mean = (np.cos(2 * np.pi * steps / _DC_STEPS) * far).sum(axis=0) / np.maximum(count, 1)
+    mean[count < 64] = 0
+    return float(mean.max())
+
+
 def grid_features(luma: np.ndarray) -> dict:
     """How close each frequency's coefficients, and the block averages, sit to a grid."""
     coefficients = _block_dct_coefficients(luma).reshape(-1, 64)
@@ -85,8 +101,7 @@ def grid_features(luma: np.ndarray) -> dict:
     coarse, fine, support = (np.zeros(len(_FREQUENCIES)) for _ in range(3))
     if blocks < MIN_BLOCKS:
         return {"blocks": blocks, "dc": 0.0, "coarse": coarse, "fine": fine, "support": support}
-    # A shifted grid (after a brightness change) counts too, hence the complex mean.
-    dc = float(np.abs(np.exp(2j * np.pi * coefficients[:, :1] / _STEPS).mean(axis=0)).max())
+    dc = _average_grid(luma)
     for index, (row, column) in enumerate(_FREQUENCIES):
         values = np.abs(coefficients[:, row * 8 + column])[:, None]
         far = values >= _STEPS / 2  # values near zero fit every grid
@@ -165,16 +180,14 @@ class DctAnalysisDetector:
 
         if is_jpeg:
             findings = {"method": "trained JPEG detectors", **_jpeg_detectors(context.source_path, rgb)}
-            score = DETECTED_SCORE if findings["hidden_data_likely"] else 0.0
         else:
             findings = {"method": "grid at selected frequencies", **selective_grid(luma.astype(np.float64))}
-            score = DETECTED_SCORE if findings["hidden_data_likely"] else 0.0
         findings["block_count"] = blocks
 
         return ModuleResult(
             module=self.name,
             status=ModuleStatus.COMPLETED,
             version=self.version,
-            score=score,
+            score=DETECTED_SCORE if findings["hidden_data_likely"] else 0.0,
             findings=findings,
         )

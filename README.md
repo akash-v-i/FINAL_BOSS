@@ -218,7 +218,7 @@ npm install
 npm run dev
 ```
 
-Tests: `python -m pytest` in `backend/` (236 tests), `npx tsc -b --noEmit` and `npm run build` in `frontend/`. With the backend running and sign-in off, `python scripts/e2e_check.py` sends real attack files through it and checks every verdict.
+Tests: `python -m pytest` in `backend/` (241 tests), `npx tsc -b --noEmit` and `npm run build` in `frontend/`. With the backend running and sign-in off, `python scripts/e2e_check.py` sends real attack files through it and checks every verdict.
 
 ### Configuration
 

@@ -18,5 +18,6 @@
 | 14_clean_photo.png | Nothing hidden: the control | nothing |
 | 15_ai_watermark.png | The invisible watermark Stable Diffusion XL puts in its images | Stable Diffusion XL |
 | 16_hidden_with_hill.png | Random data hidden with the HILL algorithm (detected, cannot be read without the key) | HILL |
+| 17_hidden_in_frequencies.png | Random data hidden in the DCT frequencies (for Scan or chat; it cannot be read) | flagged in Scan and chat |
 
 Cover photographs are from the BOSSbase 1.01 research dataset (P. Bas, T. Filler, T. Pevny).
