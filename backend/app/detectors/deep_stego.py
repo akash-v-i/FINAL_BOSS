@@ -1,8 +1,9 @@
 """Deep steganalysis (steganalysis/): present only once a model is trained.
 
 Like the CNN, it only takes part in decisions if its held-out test report meets
-a calibration bar. Text it actually recovers is exact, so a recovered injection
-phrase blocks regardless (see risk_engine).
+a calibration bar, and only on photographs, which is what that report measured.
+Text it actually recovers is exact, so a recovered injection phrase blocks
+regardless (see risk_engine).
 """
 
 from __future__ import annotations
@@ -11,6 +12,7 @@ import json
 import sys
 from pathlib import Path
 
+import numpy as np
 from PIL import Image
 
 from app.detectors import AnalysisContext
@@ -21,6 +23,18 @@ VERSION = "0.1.0"
 PACKAGE = Path(__file__).resolve().parents[3] / "steganalysis"
 MAX_FALSE_ALARM_RATE = 0.10
 MIN_MEAN_AUC = 0.80
+MAX_FLAT_SHARE = 0.5
+
+
+def is_photograph(image: Image.Image) -> bool:
+    """The test report was measured on photographs. Screenshots, documents and
+    drawings are mostly exactly flat, which a camera picture is not."""
+    pixels = np.asarray(image.convert("RGB"))
+    if min(pixels.shape[:2]) < 2:
+        return False
+    here = pixels[1:, 1:]
+    flat = (here == pixels[1:, :-1]).all(2) & (here == pixels[:-1, 1:]).all(2)
+    return float(flat.mean()) < MAX_FLAT_SHARE
 
 
 def build_deep_detector(model_path: Path | None):
@@ -60,6 +74,7 @@ class DeepStegoDetector:
     def analyse(self, context: AnalysisContext) -> ModuleResult:
         with Image.open(context.source_path) as image:
             findings = self._load().analyse(image)
+            findings["photograph"] = is_photograph(image)
         recovered = findings.get("recovered")
         if recovered:
             recovered["injection_hits"] = [
@@ -75,6 +90,6 @@ class DeepStegoDetector:
             status=ModuleStatus.COMPLETED,
             version=self.version,
             score=round(score, 4),
-            advisory=self.advisory,
+            advisory=self.advisory or not findings["photograph"],
             findings=findings,
         )

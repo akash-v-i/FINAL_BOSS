@@ -285,6 +285,9 @@ function Body({ result }: { result: ModuleResult }) {
             rows={[
               ['Hidden data likely', f.hidden_data_likely === true ? 'Yes' : 'No'],
               ['Regions flagged', str(f.tiles_flagged)],
+              ...(f.photograph === false
+                ? ([['Counts toward the decision', 'No: not a photograph']] as [string, string][])
+                : []),
               ...(str(f.likely_method)
                 ? ([
                     ['Likely method', str(f.likely_method)],

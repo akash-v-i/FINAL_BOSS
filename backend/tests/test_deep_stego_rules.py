@@ -1,6 +1,10 @@
 """How the optional steganalysis model is allowed to affect a decision."""
 
+import numpy as np
+from PIL import Image, ImageDraw
+
 from app.config import Settings
+from app.detectors.deep_stego import is_photograph
 from app.risk_engine import assess_risk
 from app.schemas import Decision, ModuleResult, ModuleStatus
 
@@ -24,3 +28,12 @@ def test_a_recovered_injection_blocks_even_when_advisory(tmp_path):
     findings = {"hidden_data_likely": True,
                 "recovered": {"text": "x", "injection_hits": [{"severity": 0.9}]}}
     assert _assess(tmp_path, findings, advisory=True).decision == Decision.BLOCK
+
+
+def test_only_photographs_get_a_vote():
+    """The model's test scores were measured on photographs, not on screenshots or documents."""
+    noise = np.random.default_rng(0).integers(0, 256, (64, 64, 3), dtype=np.uint8)
+    assert is_photograph(Image.fromarray(noise))
+    page = Image.new("RGB", (200, 80), "white")
+    ImageDraw.Draw(page).text((10, 30), "Quarterly report", fill="black")
+    assert not is_photograph(page)
