@@ -90,7 +90,7 @@ We took the second route. **Weighted-stego analysis** estimates, from the image 
 | Random LSB, 25% | 0 to 3% | 75% |
 | Random LSB, 50% | 27% (18% blocked) | 100% (87% blocked) |
 | Random LSB, 100% | 100% | 100% |
-| Whole pipeline, all embeddings pooled | 36.5% to 41% | 53.1% (AUC 0.84), at 0% false positives |
+| Whole pipeline, all embeddings pooled | 36.5% to 41% | 53.1% (AUC 0.84); 85.6% (AUC 0.96) with the newer frequency detector; 0% false positives |
 
 Costs and limits, stated plainly: it abstains on about a quarter of clean photographs (busy or noisy ones, where a white-noise image had scored 0.49 before the reliability gate), and chi-square and RS still apply there; clean images made 10 levels brighter are flagged 5% of the time (previously 0%); 10% embedding stays undetectable, consistent with the square-root law of steganographic capacity for images this small; and the frequency-domain detector is still at 0%. The CNN would earn a vote with a much larger training set (for example BOSSbase) and could then be re-calibrated by the same script.
 

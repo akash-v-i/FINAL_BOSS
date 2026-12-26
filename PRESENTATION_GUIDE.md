@@ -208,14 +208,16 @@ White, tiny, off-page and invisible text: **100% caught**. Clean PDFs wrongly fl
 | 25% | 75% | 0% |
 | 50% | 100% | 87% |
 | 100% | 100% | 100% |
-| DCT-domain hiding, 25% / 50% / 100% | 0 / 0 / 3% | 0% |
+| DCT-domain hiding, 25% / 50% / 100% | 98 / 98 / 98% | 0% |
 
-Across all conditions: **precision 1.00, false alarms 0%, recall 53%, AUC 0.84**.
+Across all conditions: **precision 1.00, false alarms 0%, recall 86%, AUC 0.96**.
+
+The frequency-hiding row is a best case: it is the same hiding method the detector was built to find.
 
 In our simulated attack, the simple test agent obeyed the hidden prompt every time without Aegis and never with it. This agent is a simulator, not a real language model.
 
 ### Testing and speed
-- 241 automated tests passed. The end-to-end script (`backend/scripts/e2e_check.py`) passed all 14 checks against the running server.
+- 241 automated tests passed. The end-to-end script (`backend/scripts/e2e_check.py`) passed all 17 checks against the running server.
 - With Tesseract installed, an ordinary image takes about 2 to 5 seconds on our laptop CPU, and a 24-megapixel photo about half a minute to a minute. The first request after starting is slower.
 
 ## 11. What is new in our work
@@ -243,7 +245,7 @@ Do not claim we invented steganalysis, OCR or DeBERTa. Our contribution is the c
 - No real language model is connected to the chat yet. It shows where the reply would go.
 - Encrypted hidden data cannot be read, so its meaning cannot be judged.
 - Very small hidden payloads (10%) are not detected.
-- The DCT detector detected almost nothing in our test. The CNN is advisory.
+- The frequency detector only finds hiding that leaves a coarse grid in a picture never saved as JPEG, and it only flags it. The CNN is advisory.
 - OCR reads Latin script only.
 - Our training text was written by us and the samples are small. Public-dataset numbers may be optimistic because the base model may have seen similar data.
 - The ledger cannot detect deletion of the newest entries.
@@ -349,7 +351,9 @@ For each, read "How we got it" aloud.
 
 **What is AUC?** How well the score separates attacks from clean inputs. 1.0 is perfect, 0.5 is guessing.
 
-**Why is recall only 53% on images?** That set deliberately includes very hard cases such as tiny payloads and DCT hiding. Readable hidden prompts and metadata comments were caught every time.
+**Why is recall 86% and not higher?** Nearly all misses are tiny payloads: every 10% one and a quarter of the 25% ones. Readable hidden prompts and metadata comments were caught every time.
+
+**It was 53% earlier. What changed?** We replaced the frequency detector; the old one found nothing. The new one looks for the grid that this kind of hiding leaves. It was tested on our own hiding method, so its 98% is a best case.
 
 **Why does the CNN not vote?** It gave too many false alarms in testing. It needs far more training images.
 

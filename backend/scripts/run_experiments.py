@@ -398,6 +398,7 @@ def main() -> None:
         "limitations": [
             f"Small samples (N={n} base crops per condition) from two held-out photographs ({', '.join(TEST)}): read the 95% CIs, not just the point estimates.",
             "The CNN was trained on embedders from the same family it is tested on (LSB replacement, DCT parity); performance on unseen schemes (F5, adaptive/content-aware embedding, neural steganography) is not measured here.",
+            "The DCT grid test was designed around coarse-step embedding in never-compressed pictures, and the DCT conditions here use our own embedder, so their detection rate is a best case; fine-step hiding, or hiding in a formerly JPEG-compressed picture, gets past it.",
             "Pixel-domain LSB payloads are destroyed by JPEG/resizing; the robustness tables show the detector cannot flag what is no longer in the image (and neither can the attacker's VLM).",
             "The 'agent' is a deliberately naive simulation, not a real VLM; attack-success numbers illustrate the defence, they do not measure any real model.",
             "Chi-square/RS need a sizeable share of the LSB plane overwritten; short prompts are caught by payload extraction, which only recognises common LSB layouts.",
