@@ -174,8 +174,8 @@ an archive or program riding on a picture is flagged.
 
 [steganalysis/](steganalysis/README.md) trains a second model on 271,964
 images hidden with 17 classic and content-adaptive methods plus a neural hider.
-After 2 training passes it reached a mean AUC of 0.763 on test photographs it never saw (basic methods 0.890, adaptive 0.631, neural hider 1.000), with 4.8% false alarms. It is still close to guessing on J-UNIWARD, EBS, J-MiPOD, UERD, nsF5, F5.
-The app loads it only when `steganalysis/runs/best.pt` exists. That is below the app's bar (mean AUC 0.80, at most 10% false alarms), so it is shown as a second opinion and does not decide.
+After 4 training passes it reached a mean AUC of 0.825 on test photographs it never saw (basic methods 0.920, adaptive 0.726, neural hider 1.000), with 5.0% false alarms. It is still close to guessing on J-UNIWARD, EBS, J-MiPOD, UERD.
+The app loads it only when `steganalysis/runs/best.pt` exists. Those scores meet the app's bar (mean AUC 0.80, at most 10% false alarms), but in a further check it called 9 of 9 sharpened and 5 of 9 grainy clean photographs hidden, so it is shown as a second opinion and does not decide.
 
 ## The chat and the console
 

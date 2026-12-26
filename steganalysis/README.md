@@ -12,7 +12,7 @@ the Aegis app and does not change it.
 | How much? | Estimated embedding rate |
 | What does it say? | Only for unkeyed, unencrypted LSB text and for messages written by our own neural hider. Keyed adaptive methods cannot be read without the key |
 
-After 2 training passes it reached a mean AUC of 0.763 on test photographs it never saw (basic methods 0.890, adaptive 0.631, neural hider 1.000), with 4.8% false alarms. That is below the app's bar (mean AUC 0.80, at most 10% false alarms), so it is shown as a second opinion and does not decide.
+After 4 training passes it reached a mean AUC of 0.825 on test photographs it never saw (basic methods 0.920, adaptive 0.726, neural hider 1.000), with 5.0% false alarms. Those scores meet the app's bar (mean AUC 0.80, at most 10% false alarms), but in a further check it called 9 of 9 sharpened and 5 of 9 grainy clean photographs hidden, so it is shown as a second opinion and does not decide.
 The full figures are written to `runs/test_report.json`; averaged over the embedding rates tested:
 
 | Hiding method | Kind | AUC | Caught at the pass mark |
@@ -20,21 +20,21 @@ The full figures are written to `runs/test_report.json`; averaged over the embed
 | our neural hider | neural | 1.00 | 100% |
 | DWT-DCT watermark | basic | 1.00 | 100% |
 | PVD | basic | 1.00 | 100% |
-| JSteg | basic | 0.99 | 97% |
-| sequential LSB | basic | 0.97 | 84% |
-| LSB replacement | basic | 0.93 | 72% |
-| LSB matching | basic | 0.93 | 71% |
-| WOW | adaptive | 0.72 | 21% |
-| HILL | adaptive | 0.69 | 18% |
-| HUGO | adaptive | 0.67 | 17% |
-| S-UNIWARD | adaptive | 0.67 | 17% |
-| MiPOD | adaptive | 0.67 | 16% |
-| F5 | basic | 0.57 | 8% |
-| nsF5 | basic | 0.57 | 9% |
-| UERD | adaptive | 0.56 | 9% |
-| J-MiPOD | adaptive | 0.56 | 14% |
-| EBS | adaptive | 0.51 | 6% |
-| J-UNIWARD | adaptive | 0.51 | 6% |
+| JSteg | basic | 1.00 | 99% |
+| sequential LSB | basic | 0.99 | 94% |
+| LSB matching | basic | 0.96 | 84% |
+| LSB replacement | basic | 0.95 | 83% |
+| WOW | adaptive | 0.85 | 45% |
+| HILL | adaptive | 0.81 | 41% |
+| HUGO | adaptive | 0.81 | 40% |
+| S-UNIWARD | adaptive | 0.79 | 36% |
+| MiPOD | adaptive | 0.78 | 35% |
+| F5 | basic | 0.68 | 22% |
+| nsF5 | basic | 0.65 | 18% |
+| UERD | adaptive | 0.64 | 19% |
+| J-MiPOD | adaptive | 0.59 | 17% |
+| EBS | adaptive | 0.55 | 9% |
+| J-UNIWARD | adaptive | 0.52 | 7% |
 
 ## Train on Kaggle
 

@@ -24,7 +24,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "backend"))
 from app.detectors.payload_extraction import extract_lsb_payload  # noqa: E402
 
 from hider import Revealer, bits_to_text  # noqa: E402
-from methods import CLASSES  # noqa: E402
+from methods import CLASSES, JPEG, SPATIAL  # noqa: E402
 from model import StegoNet, to_tensor  # noqa: E402
 
 TILE = 256
@@ -93,7 +93,10 @@ class Analyser:
                         for (y, x), s, f in zip(boxes, suspicion, flagged) if f],
         }
         if hidden:
-            chosen = probability[flagged, 1:].mean(0)
+            # A JPEG file can only carry methods that change its coefficients, and a
+            # lossless file only pixel methods, so name one that fits the file.
+            fits = {*(JPEG if image.format == "JPEG" else SPATIAL), "neural"}
+            chosen = probability[flagged, 1:].mean(0) * torch.tensor([name in fits for name in CLASSES[1:]])
             result["likely_method"] = CLASSES[1 + int(chosen.argmax())]
             result["method_confidence"] = round(float(chosen.max() / chosen.sum()), 4)
             result["estimated_rate"] = round(float(rate[flagged].clamp(0, 1).mean()), 3)

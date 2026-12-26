@@ -2,6 +2,8 @@
 
 Like the CNN, it only takes part in decisions if its held-out test report meets
 a calibration bar, and only on photographs, which is what that report measured.
+The bar includes clean photographs that were edited: the model trained so far
+called 9 of 9 sharpened and 5 of 9 grainy clean photos hidden, so it advises.
 Text it actually recovers is exact, so a recovered injection phrase blocks
 regardless (see risk_engine).
 """
@@ -60,6 +62,9 @@ class DeepStegoDetector:
             self.calibration is not None
             and self.calibration["false_alarm_rate"] <= MAX_FALSE_ALARM_RATE
             and self.calibration["mean_auc"] >= MIN_MEAN_AUC
+            # False alarms on sharpened, resized or grainy clean photos. A report
+            # without this figure does not show the model is safe to let vote.
+            and report.get("edited_false_alarm_rate", 1.0) <= MAX_FALSE_ALARM_RATE
         )
 
     def _load(self):
