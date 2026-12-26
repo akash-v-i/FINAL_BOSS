@@ -45,8 +45,14 @@ for name in ("last.pt", "best.pt", "hider.pt"):
     """import os
 if not os.path.exists("runs/hider.pt"):
     !python hider.py --data /kaggle/input --out runs/hider.pt --steps 6000 --batch 32""",
-    """!python train.py --data /kaggle/input --weights weights/b0.pth --hider runs/hider.pt \\
-    --out runs --epochs 30 --groups 9 --max-hours 10 --resume""",
+    "!df -h /kaggle/tmp /dev/shm; free -g",
+    # A process that is killed (out of memory, say) or stops moving (the timeout) carries
+    # on from its last finished epoch. Memory runs short in a process's third epoch.
+    """for attempt in range(3):
+    !MALLOC_ARENA_MAX=2 timeout -k 1m 100m python train.py --data /kaggle/input --weights weights/b0.pth --hider runs/hider.pt --out runs --epochs 4 --batch 40 --groups 24 --lr 7e-4 --warmup 2 --resume --cache /kaggle/tmp/shards
+    if _exit_code == 0:
+        break
+    print("train.py stopped with exit code", _exit_code, "- starting it again from the last epoch")""",
 ]
 
 

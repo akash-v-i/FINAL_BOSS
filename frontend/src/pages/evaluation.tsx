@@ -164,6 +164,7 @@ export default function EvaluationPage() {
             <CardDescription>
               Closer to the decision means higher priority. Rank comes first from whether a detector can force a block
               alone, then from its blend weight. Line thickness shows the weight. Read live from the gateway policy.
+              The Hidden content detector is not drawn: it has no weight and can only force a block.
             </CardDescription>
           </CardHeader>
           <CardContent>

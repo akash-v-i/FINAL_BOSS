@@ -161,7 +161,7 @@ def main() -> None:
     step = 0
     while step < args.steps:
         for images, _, _ in loader:
-            cover = images[:, 0].to(device)
+            cover = images[:, 0].to(device).float()
             bits = torch.randint(0, 2, (len(cover), BITS), device=device).float()
             stego = hider(cover, bits)
             logits = revealer(stego)

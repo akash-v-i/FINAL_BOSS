@@ -253,7 +253,7 @@ Do not claim we invented steganalysis, OCR or DeBERTa. Our contribution is the c
 - Password-protected and content-adaptive hiding cannot be read, only (at best) detected.
 - The algorithm detectors are Aletheia's. About 1 in 20 clean former-JPEG pictures may be flagged; J-UNIWARD and J-MiPOD are not detected reliably.
 
-**Future work:** connect a real model, collect a much larger image dataset and retrain the CNN, a better JPEG detector, Indian-language OCR, GPU speed-up, store the ledger head externally.
+**Future work:** connect a real model, finish training our larger steganalysis model until it is reliable enough to decide, a better JPEG detector, Indian-language OCR, GPU speed-up, store the ledger head externally.
 
 ## 13. Suggested slides and who says what
 
@@ -328,11 +328,11 @@ For each, read "How we got it" aloud.
 
 **Did you train a model to extract data?** The neural decoder is ours and trained by us. The other recovery methods are exact procedures, which is why their output is certain.
 
-**Can you detect advanced algorithms such as HILL or S-UNIWARD?** Yes, with trained networks from the open-source Aletheia project (say this openly: we did not train them). We converted them, set the pass marks on clean pictures and measured false alarms (about 2 to 6%). They say data is probably there; they cannot read it. Our own larger detection model is built but still to be trained.
+**Can you detect advanced algorithms such as HILL or S-UNIWARD?** Yes, with trained networks from the open-source Aletheia project (say this openly: we did not train them). We converted them, set the pass marks on clean pictures and measured false alarms (about 2 to 6%). They say data is probably there; they cannot read it. We also built a larger model of our own (EfficientNet-B0, trained on 271,964 images hidden in 18 ways). After 2 training passes it scores 0.76 (AUC) on photographs it had not seen, with 5% false alarms: strong on basic (0.89) and neural (1.00) hiding, weaker on the content-adaptive methods (0.63). That is below our bar, so it only gives a second opinion and does not decide.
 
 **What is prompt injection?** Input written to make an AI follow the attacker instead of its owner.
 
-**Which model did you use?** DeBERTa-v3 for prompt injection, which we fine-tuned, together with our own TF-IDF and Logistic Regression classifier, a combiner, EasyOCR for reading text, and a small CNN used only as advice.
+**Which model did you use?** DeBERTa-v3 for prompt injection, which we fine-tuned, together with our own TF-IDF and Logistic Regression classifier, a combiner, EasyOCR for reading text, a small CNN used only as advice, and our larger steganalysis model, which is still training.
 
 **How many parameters?** DeBERTa 184.4 million, of which we trained 21.9 million. N-gram model about 16 thousand features. CNN about 59 thousand.
 

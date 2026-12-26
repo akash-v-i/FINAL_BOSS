@@ -170,13 +170,12 @@ sees them. The metadata detector walks the file structure to the true end of the
 image and reports what follows: readable text is scanned like any other text, and
 an archive or program riding on a picture is flagged.
 
-## Deep steganalysis (in training)
+## Deep steganalysis (our own model)
 
-[steganalysis/](steganalysis/README.md) trains a second model on about 270,000
+[steganalysis/](steganalysis/README.md) trains a second model on 271,964
 images hidden with 17 classic and content-adaptive methods plus a neural hider.
-The app loads it only when `steganalysis/runs/best.pt` exists, and it stays
-advisory until its test report meets the calibration bar. No trained model or
-accuracy figure exists yet.
+After 2 training passes it reached a mean AUC of 0.763 on test photographs it never saw (basic methods 0.890, adaptive 0.631, neural hider 1.000), with 4.8% false alarms. It is still close to guessing on J-UNIWARD, EBS, J-MiPOD, UERD, nsF5, F5.
+The app loads it only when `steganalysis/runs/best.pt` exists. That is below the app's bar (mean AUC 0.80, at most 10% false alarms), so it is shown as a second opinion and does not decide.
 
 ## The chat and the console
 

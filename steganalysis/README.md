@@ -12,8 +12,29 @@ the Aegis app and does not change it.
 | How much? | Estimated embedding rate |
 | What does it say? | Only for unkeyed, unencrypted LSB text and for messages written by our own neural hider. Keyed adaptive methods cannot be read without the key |
 
-Accuracy numbers come from `runs/test_report.json` after training. There are
-none until then.
+After 2 training passes it reached a mean AUC of 0.763 on test photographs it never saw (basic methods 0.890, adaptive 0.631, neural hider 1.000), with 4.8% false alarms. That is below the app's bar (mean AUC 0.80, at most 10% false alarms), so it is shown as a second opinion and does not decide.
+The full figures are written to `runs/test_report.json`; averaged over the embedding rates tested:
+
+| Hiding method | Kind | AUC | Caught at the pass mark |
+|---|---|---|---|
+| our neural hider | neural | 1.00 | 100% |
+| DWT-DCT watermark | basic | 1.00 | 100% |
+| PVD | basic | 1.00 | 100% |
+| JSteg | basic | 0.99 | 97% |
+| sequential LSB | basic | 0.97 | 84% |
+| LSB replacement | basic | 0.93 | 72% |
+| LSB matching | basic | 0.93 | 71% |
+| WOW | adaptive | 0.72 | 21% |
+| HILL | adaptive | 0.69 | 18% |
+| HUGO | adaptive | 0.67 | 17% |
+| S-UNIWARD | adaptive | 0.67 | 17% |
+| MiPOD | adaptive | 0.67 | 16% |
+| F5 | basic | 0.57 | 8% |
+| nsF5 | basic | 0.57 | 9% |
+| UERD | adaptive | 0.56 | 9% |
+| J-MiPOD | adaptive | 0.56 | 14% |
+| EBS | adaptive | 0.51 | 6% |
+| J-UNIWARD | adaptive | 0.51 | 6% |
 
 ## Train on Kaggle
 
@@ -26,11 +47,27 @@ Kaggle needs a phone-verified account before a notebook can use the internet.
    limit, so the Kaggle copy can be smaller than the full set.
 3. Upload `kaggle/2_train.ipynb`. Accelerator **GPU**, Internet **On**. Add the
    outputs of the four generate notebooks as inputs, then **Save & Run All**.
-4. Training fits its schedule into 10 hours after the first epoch and stops by
-   itself. If a session is cut off, run it again with its own earlier output
-   added as an input.
+4. The notebook first copies the data to the machine's own disk (read straight
+   from the inputs it ran at 19 images a second, from local disk at about 130).
+   It trains four passes, about 33 minutes each on two T4 GPUs. Free memory runs
+   low in the third pass of one process, so each attempt is stopped after 100
+   minutes and the next one carries on from the last finished pass. To continue
+   an earlier run, add its output as an input.
 5. Download `runs/best.pt`, `runs/hider.pt` and `runs/test_report.json` into
    `steganalysis/runs/`.
+
+## How the model is trained
+
+* EfficientNet-B0 starting from ImageNet weights, with the first layer's stride
+  set to 1 so the faint changes that hiding makes are not thrown away at the
+  start. One output names the method, another estimates the amount.
+* Each batch holds single images drawn from the whole set, not a tile together
+  with its hidden copies. With the copies side by side, batch normalisation
+  learned to compare them: in our first run the score on unseen photographs fell
+  from 0.67 to 0.57 while the training loss kept falling. This failure is
+  described by Wu, Zhong and Liu (arXiv:1711.07306).
+* After every epoch the batch-normalisation statistics are recomputed from 8,000
+  training images before the model is scored.
 
 ## In the Aegis app
 
@@ -76,5 +113,5 @@ python -m venv .venv
 Tiles are cut without resizing. Each tile gives one clean image, two images
 hidden with different advanced methods and one with a basic method (on colour
 tiles that can be the invisible watermark), from the same pixels; the train/val/test split is by source photograph. In all that is
-about 270,000 images (68,000 tiles x 4, about 10 GB) from 10,900 photographs.
+271,964 images (about 68,000 tiles x 4, 10.8 GB) from 10,900 photographs.
 Embedding uses [conseal](https://github.com/uibk-uncover/conseal).
