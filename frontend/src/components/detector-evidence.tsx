@@ -216,18 +216,27 @@ function Body({ result }: { result: ModuleResult }) {
     }
 
     case 'dct_analysis': {
-      const coefficients = Object.entries(rec(f.coefficient_chi_square))
+      const scores = Object.entries(rec(f.detector_scores))
+      const onGrid = arr(f.frequencies_on_coarse_grid).map(str)
+      const looksLike = arr(f.looks_like).map(str)
+      const likely = f.hidden_data_likely === true
+      const rows: [string, React.ReactNode][] = [
+        ['Result', likely ? 'Signs of hidden data. A clean copy is forwarded instead.' : 'Nothing found'],
+        ['Method', str(f.method)],
+        ['Blocks analysed', String(num(f.block_count) ?? 0)],
+      ]
+      if (looksLike.length > 0) rows.push(['Looks like', looksLike.join(', ')])
+      if (str(f.detectors)) rows.push(['Note', `Detectors ${str(f.detectors)}`])
+      if (Array.isArray(f.frequencies_on_coarse_grid)) {
+        rows.push(['Frequencies on a coarse grid', onGrid.length ? onGrid.join(' ') : 'None'])
+        rows.push(['Other frequencies on a fine grid', String(num(f.other_frequencies_on_fine_grid) ?? 0)])
+      }
       return (
         <div className="space-y-4">
-          <Facts
-            rows={[
-              ['Blocks analysed', String(num(f.block_count) ?? 0)],
-              ['Quantisation table', f.used_real_jpeg_quant_table === true ? 'Read from the JPEG' : 'Standard table (PNG input)'],
-            ]}
-          />
+          <Facts rows={rows} />
           <div className="space-y-3">
-            {coefficients.map(([position, value]) => (
-              <ScoreRow key={position} label={`Coefficient ${position}`} score={typeof value === 'number' ? value : 0} />
+            {scores.map(([name, value]) => (
+              <ScoreRow key={name} label={`${name} detector`} score={typeof value === 'number' ? value : 0} />
             ))}
           </div>
         </div>

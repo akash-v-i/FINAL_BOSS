@@ -48,11 +48,11 @@ export const MODULE_INFO: Record<string, ModuleInfo> = {
     id: 'dct_analysis',
     name: 'Frequency domain',
     short: 'Frequency (DCT)',
-    reads: 'Quantised 8x8 block DCT coefficients, where JPEG-style embedding lives.',
+    reads: 'The 8x8 block DCT coefficients, where frequency-domain hiding lives.',
     description:
-      'Frequency-domain methods hide data in the transform coefficients of each 8x8 block, not in pixels. This detector recomputes those coefficients, quantises them against the image’s JPEG table (or a standard one for PNG) and runs a pairs-of-values test in that domain.',
-    technique: '8x8 block DCT and a quantised chi-square pairs test',
-    blindSpot: 'In the current evaluation it detected none of the DCT-embedded images. Treat its score as weak evidence.',
+      'Frequency-domain methods hide data in the transform coefficients of each 8x8 block, not in pixels. In a lossless picture, hiding snaps a few coefficients onto a coarse grid, which this detector looks for. In a JPEG it runs trained detectors for F5/nsF5, steghide and OutGuess.',
+    technique: 'Grid test on 8x8 block DCT coefficients; trained detectors for JPEG files',
+    blindSpot: 'It says data is probably there but cannot read it. It misses hiding that uses fine steps, or a lossless picture that was also saved as JPEG.',
   },
   pdf_structure: {
     id: 'pdf_structure',

@@ -35,7 +35,7 @@ Runs locally: backend on port 8000 (SQLite, no external API), frontend on port 5
 - Detectors: OCR plus injection-phrase matching; metadata (EXIF, PNG text chunks); statistical LSB (chi-square, RS analysis, short-payload extraction); DCT coefficient analysis; CNN classifier.
 - Decisions: allow, flag (sanitized copy forwarded), block. Scores combine by configured weights, with overrides for a confirmed content match and for near-certain statistical evidence.
 - Also built: sanitize-and-rescan with a parent link, delete, CSV ledger, policy and detector-status endpoint, evaluation report endpoint, attack-versus-defence demo.
-- Known limits (state them, never hide them): the classical statistical tests cannot see low-rate embedding; the DCT detector detected nothing in the current evaluation; the CNN was trained on the same embedder families it is tested on and is advisory unless its held-out calibration passes; the demo agent is a simulation; the OCR path depends on an installed backend.
+- Known limits (state them, never hide them): the classical statistical tests cannot see low-rate embedding; the DCT test says data is probably hidden but cannot read it, and misses fine-step or former-JPEG hiding; the CNN was trained on the same embedder families it is tested on and is advisory unless its held-out calibration passes; the demo agent is a simulation; the OCR path depends on an installed backend.
 - Undecided: whether to integrate a real VLM for the demo.
 
 ## Brand Commitments

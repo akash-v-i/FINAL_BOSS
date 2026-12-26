@@ -104,7 +104,9 @@ export default function DetectorPage() {
                       ? `Yes, at ${policy?.content_match_override.toFixed(2)}`
                       : statistical
                         ? `Yes, at ${policy?.statistical_override.toFixed(2)}`
-                        : 'No'}
+                        : info.id === 'dct_analysis'
+                          ? 'No, but a hit flags the file'
+                          : 'No'}
                   </dd>
                 </div>
                 {num('val_tpr') != null ? (

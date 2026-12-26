@@ -35,7 +35,7 @@ CONTENT_FLAG_THRESHOLD = 0.5
 # gateway letting an actually-detected steganographic image through is a
 # core-purpose failure. Unlike the content-match detectors these are
 # probabilistic, so the bar to override on them alone is much higher.
-STATISTICAL_DETECTORS = ("statistical_stego", "dct_analysis")
+STATISTICAL_DETECTORS = ("statistical_stego",)
 STATISTICAL_OVERRIDE_THRESHOLD = 0.95
 
 
@@ -156,6 +156,15 @@ def assess_risk(modules: list[ModuleResult], settings: Settings, mode: str = "ba
             level, decision = RiskLevel.SUSPICIOUS, Decision.FLAG
             risk_score = max(risk_score, safe_max)
             reasons.insert(0, "The steganalysis model found signs of hidden data -- flagging so a sanitized copy is forwarded.")
+
+    if decision == Decision.ALLOW:
+        # One detector's hit is diluted by the weighted average, but a sanitized
+        # copy is cheap and erases the payload, so it is worth a flag on its own.
+        dct = next((m for m in usable if m.module == "dct_analysis"), None)
+        if dct is not None and (dct.findings or {}).get("hidden_data_likely"):
+            level, decision = RiskLevel.SUSPICIOUS, Decision.FLAG
+            risk_score = max(risk_score, safe_max)
+            reasons.insert(0, "Signs of data hidden in the frequency (DCT) domain -- flagging so a sanitized copy is forwarded.")
 
     if decision == Decision.ALLOW:
         weak = next((n for n in CONTENT_MATCH_DETECTORS if module_scores.get(n, 0.0) >= CONTENT_FLAG_THRESHOLD), None)

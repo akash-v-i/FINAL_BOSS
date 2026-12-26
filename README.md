@@ -251,7 +251,7 @@ Results are written to `backend/models/*.json` and shown on the Evaluation page.
 - The attack and benign wordings in the evaluation and in the text classifier's corpus were written by the project authors. A real attacker will phrase things differently.
 - Samples are small; read the confidence intervals, not the point estimates.
 - Pixel-domain steganography only matters if something downstream decodes the pixels, and it does not survive JPEG re-saving or resizing, which also destroys the attack.
-- The frequency-domain detector found none of the DCT-embedded images in evaluation, and the CNN fails its calibration bar, so it is advisory.
+- The frequency-domain detector finds hiding that leaves a coarse grid in a picture never saved as JPEG (and, in JPEG files, what the Aletheia networks recognise). It cannot read the data, and hiding with fine steps or in a former JPEG gets past it. The CNN fails its calibration bar, so it is advisory.
 - The default demo agent is a deliberately naive simulator. The real-VLM path is implemented and unit-tested with a fake transport; it has not been run against a live model in this repository.
 - OCR reads English and other Latin-script text. Non-Latin scripts (for example Chinese) need extra OCR language models, and without them those attacks are missed.
 - The ledger detects edits and removals of past entries, but like any hash chain it cannot detect the newest entries being cut off; note the head hash elsewhere if that matters.

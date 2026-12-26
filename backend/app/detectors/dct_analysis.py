@@ -1,53 +1,58 @@
-"""Module 3b: frequency-domain (DCT) anomaly detection.
+"""Module 3b: data hidden in the frequency (DCT) domain.
 
-LSB analysis looks at pixels; this looks at the same image's 8x8-block DCT
-coefficients -- the domain JPEG-based steganography (F5, JSteg-style
-embedding) actually operates in.
+LSB analysis looks at pixels; this looks at the 8x8-block DCT coefficients, in
+two ways depending on the file.
 
-Implementation note (important): the classic "pairs of values" chi-square
-test (same idea as statistical_stego.py) is only statistically meaningful on
-*already-quantized* integer data with a small number of discrete levels. A
-naive first version of this module ran it on raw, continuously-valued DCT
-floats rounded to the nearest integer -- which produced high false-positive
-rates, because a smooth continuous histogram looks "paired" by construction,
-independent of any embedding. Verified against synthetic clean/stego images
-during development; see PRD.md milestone notes.
+Lossless pictures: hiding in the frequency domain snaps chosen coefficients onto
+a grid (multiples of a step), which survives saving as pixels only if the step
+is coarse. So the sign of hiding is a coarse grid at a few frequencies. Other
+things leave grids too, and each is ruled out:
+  - a past JPEG compression also puts the block averages (DC) on a grid, or
+    leaves fine grids at many other frequencies;
+  - sharpened or noisy former JPEGs keep a grid only at high frequencies, so two
+    low ones are required;
+  - repeated patterns (stripes, pixel art) give identical blocks, counted once;
+  - sharp edges cluster values in a few blocks only, so a grid needs support.
 
-The fix: recover the real (or, for PNG, a standard default) JPEG luminance
-quantization table and quantize our own recomputed block-DCT coefficients
-against it, the same way a real JPEG encoder would. That collapses each
-coefficient to a small set of discrete integer levels, which is the regime
-this test is actually valid in.
+JPEG files: every coefficient is on a grid already, so the trained Aletheia
+detectors for F5/nsF5, steghide and OutGuess are used, with the pass marks in
+aletheia_calibration.json.
 
-Known remaining limitation, documented rather than hidden: for coefficients
-whose natural (non-embedded) distribution is already close to symmetric
-around zero, the parity/pair-histogram is naturally close to 50/50 even
-without embedding, so this specific classical technique has lower true-positive
-sensitivity there than on spatial-domain LSBs. It is one signal among five in
-the risk engine, not the sole DCT-domain detector -- Module 4's trained CNN
-is expected to be the stronger detector for this once trained on our dataset
-(PRD section 5/7).
+Either way this is an estimate: it says data is probably there, not what it is.
+The pair-counting chi-square test used here before found none of the test
+images: parity hiding barely changes the counts it compared.
 """
 
 from __future__ import annotations
 
-import cv2
+import json
+from pathlib import Path
+
 import numpy as np
-from PIL import Image
-from scipy.stats import chi2 as chi2_dist
+from PIL import Image, JpegImagePlugin
+from scipy.fft import dctn
 
 from app.detectors import AnalysisContext
 from app.schemas import ModuleResult, ModuleStatus
 
-VERSION = "0.2.0"
+VERSION = "1.0.0"
 
-# Low/mid-frequency AC positions within each 8x8 block: DC (0,0) is excluded
-# since it carries the block's average brightness, not embeddable detail.
-_COEFFICIENT_POSITIONS = [(0, 1), (1, 0), (1, 1), (0, 2), (2, 0)]
+# The first 27 AC frequencies in JPEG's zigzag order, where hiding normally goes.
+_FREQUENCIES = [
+    (0, 1), (1, 0), (2, 0), (1, 1), (0, 2), (0, 3), (1, 2), (2, 1), (3, 0), (4, 0), (3, 1), (2, 2), (1, 3),
+    (0, 4), (0, 5), (1, 4), (2, 3), (3, 2), (4, 1), (5, 0), (6, 0), (5, 1), (4, 2), (3, 3), (2, 4), (1, 5), (0, 6),
+]  # fmt: skip
+_STEPS = np.arange(2, 65, dtype=np.float64)
+COARSE_STEP = 8  # smaller grids do not survive the rounding to whole pixel values
+ON_COARSE_GRID, ON_FINE_GRID = 0.2, 0.1  # mean cosine: 0 = no grid, 1 = exactly on it
+DC_GRID = 0.2  # block averages this close to a grid mean a past JPEG compression
+MIN_SUPPORT = 0.08  # share of blocks whose value must take part in a grid
+MIN_BLOCKS, MAX_BLOCKS = 200, 20000
+MIN_LOW_FREQUENCIES, MAX_FREQUENCIES = 2, 12  # fewer is chance; more is JPEG compression
+MAX_OTHER_FINE = 3
+DETECTED_SCORE = 0.8  # enough to flag; a statistical estimate should not block on its own
 
-# Standard IJG baseline luminance quantization table (quality ~50), natural
-# (row-major) order, used as a documented approximation when the source has
-# no real JPEG quantization table to read (e.g. a PNG).
+# Used when a JPEG-coded source has no table to read, and by app.embedding.
 DEFAULT_LUMA_QUANT_TABLE = np.array(
     [
         [16, 11, 10, 16, 24, 40, 51, 61],
@@ -62,69 +67,81 @@ DEFAULT_LUMA_QUANT_TABLE = np.array(
     dtype=np.float64,
 )
 
-_ZIGZAG = [
-    0, 1, 8, 16, 9, 2, 3, 10,
-    17, 24, 32, 25, 18, 11, 4, 5,
-    12, 19, 26, 33, 40, 48, 41, 34,
-    27, 20, 13, 6, 7, 14, 21, 28,
-    35, 42, 49, 56, 57, 50, 43, 36,
-    29, 22, 15, 23, 30, 37, 44, 51,
-    58, 59, 52, 45, 38, 31, 39, 46,
-    53, 60, 61, 54, 47, 55, 62, 63,
-]  # fmt: skip
-
-
-def _dezigzag_table(flat_table: list[int]) -> np.ndarray:
-    table = np.zeros(64, dtype=np.float64)
-    for zigzag_index, natural_index in enumerate(flat_table):
-        table[_ZIGZAG[zigzag_index]] = natural_index
-    return table.reshape(8, 8)
-
-
-def _real_or_default_quant_table(source_path) -> tuple[np.ndarray, bool]:
-    """Returns (quant_table, is_real). is_real is False when we fell back to
-    the default table because the source had no JPEG quantization info."""
-    try:
-        with Image.open(source_path) as image:
-            quantization = getattr(image, "quantization", None)
-            if quantization and 0 in quantization:
-                return _dezigzag_table(quantization[0]), True
-    except Exception:
-        pass
-    return DEFAULT_LUMA_QUANT_TABLE.copy(), False
-
 
 def _block_dct_coefficients(gray: np.ndarray) -> np.ndarray:
-    height, width = gray.shape
-    height8, width8 = height - height % 8, width - width % 8
-    if height8 == 0 or width8 == 0:
-        return np.empty((0, 8, 8), dtype=np.float32)
-    cropped = gray[:height8, :width8].astype(np.float32) - 128.0
-
-    blocks = cropped.reshape(height8 // 8, 8, width8 // 8, 8).swapaxes(1, 2)
-    blocks = blocks.reshape(-1, 8, 8)
-    return np.stack([cv2.dct(block) for block in blocks])
+    """The 8x8 DCT of each block (also used by the sanitizer's test)."""
+    height, width = gray.shape[0] // 8 * 8, gray.shape[1] // 8 * 8
+    blocks = gray[:height, :width].astype(np.float32).reshape(height // 8, 8, width // 8, 8).swapaxes(1, 2)
+    return dctn(blocks.reshape(-1, 8, 8) - 128.0, axes=(1, 2), norm="ortho")
 
 
-def _quantized_pairs_chi_square(levels: np.ndarray) -> float:
-    """Pairs-of-values chi-square test on already-quantized integer levels.
-    Valid here because `levels` has a small, discrete range (see module
-    docstring) -- unlike running this directly on raw float coefficients."""
-    low, high = int(levels.min()), int(levels.max())
-    span = high - low + 1
-    if span < 4:
-        return 0.0
-    n_bins = span if span % 2 == 0 else span + 1
-    histogram = np.bincount(levels - low, minlength=n_bins).astype(np.float64)
-    pairs = histogram.reshape(-1, 2)
-    expected = pairs.mean(axis=1)
-    observed = pairs[:, 0]
-    usable = expected >= 4
-    if usable.sum() < 2:
-        return 0.0
-    chi2_stat = float(np.sum(((observed[usable] - expected[usable]) ** 2) / expected[usable]))
-    degrees_of_freedom = int(usable.sum()) - 1
-    return float(1 - chi2_dist.cdf(chi2_stat, degrees_of_freedom))
+def grid_features(luma: np.ndarray) -> dict:
+    """How close each frequency's coefficients, and the block averages, sit to a grid."""
+    coefficients = _block_dct_coefficients(luma).reshape(-1, 64)
+    coefficients = coefficients[:: len(coefficients) // MAX_BLOCKS + 1]
+    coefficients = coefficients[np.abs(coefficients[:, 1:]).max(axis=1) >= 1]  # flat blocks say nothing
+    coefficients = np.unique(np.round(coefficients, 1), axis=0)
+    blocks = len(coefficients)
+    coarse, fine, support = (np.zeros(len(_FREQUENCIES)) for _ in range(3))
+    if blocks < MIN_BLOCKS:
+        return {"blocks": blocks, "dc": 0.0, "coarse": coarse, "fine": fine, "support": support}
+    # A shifted grid (after a brightness change) counts too, hence the complex mean.
+    dc = float(np.abs(np.exp(2j * np.pi * coefficients[:, :1] / _STEPS).mean(axis=0)).max())
+    for index, (row, column) in enumerate(_FREQUENCIES):
+        values = np.abs(coefficients[:, row * 8 + column])[:, None]
+        far = values >= _STEPS / 2  # values near zero fit every grid
+        count = far.sum(axis=0)
+        mean = (np.cos(2 * np.pi * values / _STEPS) * far).sum(axis=0) / np.maximum(count, 1)
+        mean[count < 64] = 0
+        is_coarse = _STEPS >= COARSE_STEP
+        best = int(np.argmax(np.where(is_coarse, mean, -1)))
+        coarse[index], support[index] = max(mean[best], 0), count[best] / blocks
+        fine[index] = max(mean[~is_coarse].max(), 0)
+    return {"blocks": blocks, "dc": dc, "coarse": coarse, "fine": fine, "support": support}
+
+
+def selective_grid(luma: np.ndarray, features: dict | None = None) -> dict:
+    features = features or grid_features(luma)
+    on_coarse = (features["coarse"] >= ON_COARSE_GRID) & (features["support"] >= MIN_SUPPORT)
+    low = sum(bool(on) for (row, column), on in zip(_FREQUENCIES, on_coarse) if row + column <= 4)
+    other_fine = int(((features["fine"] >= ON_FINE_GRID) & ~on_coarse).sum())
+    was_jpeg = features["dc"] >= DC_GRID
+    hidden = (
+        not was_jpeg
+        and low >= MIN_LOW_FREQUENCIES
+        and int(on_coarse.sum()) <= MAX_FREQUENCIES
+        and other_fine <= MAX_OTHER_FINE
+    )
+    return {
+        "hidden_data_likely": hidden,
+        "frequencies_on_coarse_grid": [f"({row},{column})" for (row, column), on in zip(_FREQUENCIES, on_coarse) if on],
+        "other_frequencies_on_fine_grid": other_fine,
+        "past_jpeg_compression": bool(was_jpeg),
+        "distinct_blocks": int(features["blocks"]),
+        "strongest": round(float(features["coarse"].max()), 4),
+    }
+
+
+def _jpeg_detectors(path: Path, rgb: np.ndarray) -> dict:
+    """Aletheia's detectors for hiding in JPEG coefficients, where installed."""
+    from app import aletheia
+    from app.extract import CALIBRATION
+
+    if min(rgb.shape[:2]) < 256 or not CALIBRATION.exists():
+        return {"hidden_data_likely": False, "detectors": "need a JPEG of at least 256x256 pixels"}
+    with Image.open(path) as jpeg:
+        family = "jpg444" if JpegImagePlugin.get_sampling(jpeg) == 0 else "jpg420"
+    table = json.loads(CALIBRATION.read_text(encoding="utf-8"))["families"][family]
+    usable = [method for method, entry in table.items() if entry["usable"] and aletheia.available(method)]
+    if not usable:
+        return {"hidden_data_likely": False, "detectors": "not installed (scripts/get_aletheia_models.py)"}
+    scores = aletheia.probabilities(rgb, usable)
+    hits = [aletheia.JPEG.get(m, m) for m, p in scores.items() if p >= table[m]["threshold"]]
+    return {
+        "hidden_data_likely": bool(hits),
+        "looks_like": hits,
+        "detector_scores": {aletheia.JPEG.get(m, m): round(p, 4) for m, p in scores.items()},
+    }
 
 
 class DctAnalysisDetector:
@@ -133,10 +150,12 @@ class DctAnalysisDetector:
 
     def analyse(self, context: AnalysisContext) -> ModuleResult:
         with Image.open(context.source_path) as image:
-            gray = np.asarray(image.convert("L"), dtype=np.uint8)
+            is_jpeg = image.format == "JPEG"
+            rgb = np.asarray(image.convert("RGB"), dtype=np.uint8)
+            luma = None if is_jpeg else np.asarray(image.convert("RGB").convert("YCbCr"))[:, :, 0]
 
-        blocks = _block_dct_coefficients(gray)
-        if blocks.shape[0] == 0:
+        blocks = (rgb.shape[0] // 8) * (rgb.shape[1] // 8)
+        if blocks == 0:
             return ModuleResult(
                 module=self.name,
                 status=ModuleStatus.SKIPPED,
@@ -144,40 +163,18 @@ class DctAnalysisDetector:
                 warnings=["Image too small for an 8x8 DCT block grid"],
             )
 
-        quant_table, table_is_real = _real_or_default_quant_table(context.source_path)
-
-        per_coefficient = {}
-        for row, col in _COEFFICIENT_POSITIONS:
-            step = max(1.0, quant_table[row, col])
-            levels = np.round(blocks[:, row, col] / step).astype(np.int64)
-            per_coefficient[f"({row},{col})"] = round(_quantized_pairs_chi_square(levels), 4)
-
-        # Median rather than max: a single coefficient position spiking (a
-        # known false-positive mode with strongly periodic content) shouldn't
-        # alone decide the score -- a real embedding tends to disturb several
-        # coefficient positions at once.
-        score = float(np.median(list(per_coefficient.values())))
-
-        findings = {
-            "block_count": int(blocks.shape[0]),
-            "coefficient_chi_square": per_coefficient,
-            "used_real_jpeg_quant_table": table_is_real,
-            "interpretation": (
-                "Score is the median pairs-of-values chi-square p-value across several "
-                "low/mid-frequency coefficient positions, quantized against the image's "
-                "real JPEG quantization table (or a standard default table for PNG input). "
-                "High values indicate an artificially equalised coefficient distribution, "
-                "consistent with frequency-domain steganography. Known limitation: this "
-                "classical technique has lower sensitivity for coefficients whose natural "
-                "distribution is already near-symmetric around zero; it is one signal among "
-                "five, not the sole DCT-domain detector."
-            ),
-        }
+        if is_jpeg:
+            findings = {"method": "trained JPEG detectors", **_jpeg_detectors(context.source_path, rgb)}
+            score = DETECTED_SCORE if findings["hidden_data_likely"] else 0.0
+        else:
+            findings = {"method": "grid at selected frequencies", **selective_grid(luma.astype(np.float64))}
+            score = DETECTED_SCORE if findings["hidden_data_likely"] else 0.0
+        findings["block_count"] = blocks
 
         return ModuleResult(
             module=self.name,
             status=ModuleStatus.COMPLETED,
             version=self.version,
-            score=round(score, 4),
+            score=score,
             findings=findings,
         )

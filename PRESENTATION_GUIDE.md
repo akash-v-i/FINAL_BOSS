@@ -66,7 +66,7 @@ Remember this sentence: **first extract every piece of information from the inpu
 | OCR injection | Reads text in the picture, including hard-to-see text | EasyOCR (or Tesseract), several enhanced views | Yes |
 | Metadata | Reads the file's hidden notes | EXIF and PNG text chunks | Yes |
 | Statistical stego | Checks whether the smallest pixel bits were tampered with | Chi-square test, RS analysis, weighted-stego analysis, message extraction | Yes |
-| DCT analysis | Looks for hiding in JPEG-style frequency data | 8x8 block transform and a chi-square test | Yes, but weak (see results) |
+| DCT analysis | Looks for hiding in frequency data | Grid test on 8x8 block DCT values; trained Aletheia networks for JPEG files | Yes (a hit flags the file) |
 | CNN stego | A small neural network looking for hiding noise | Fixed noise filters plus a small CNN | **No, advisory only** |
 | PDF structure | Finds invisible text and risky parts in PDFs | White, tiny, off-page or invisible text; JavaScript, launch actions, attachments | Yes (PDFs) |
 
@@ -129,7 +129,7 @@ A MiniLM sentence-embedding layer scored 28% recall against 63% for the existing
 
 - The weights are re-balanced over the detectors that actually ran and count.
 - Score below **0.30**: allow. **0.30 to 0.60**: flag. **0.60 and above**: block.
-- **Overrides:** an average must not bury one strong clue. If OCR, metadata or PDF reaches 0.75, block. If a statistical or DCT result reaches 0.95, block.
+- **Overrides:** an average must not bury one strong clue. If OCR, metadata or PDF reaches 0.75, block. If the statistical result reaches 0.95, block. A frequency-domain (DCT) hit flags the file.
 - **Fail safe:** if nothing could check the file, it is flagged. In chat, a file that cannot be checked is not sent.
 - The administrator can choose strict, balanced or lenient.
 
